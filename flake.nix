@@ -41,6 +41,7 @@
               pkgs.unzip
               pkgs.sqlite
               pkgs.zsh
+              pkgs.mailpit
               laravel
             ];
             shellHook = ''
@@ -50,6 +51,7 @@
               echo "Laravel 13: $(php -v | head -n1) | node $(node -v)"
               echo "Composer: $(composer --version)"
               echo "Installer: $(laravel --version)"
+              echo "Mailpit: run 'mailpit' (SMTP 1025, dashboard http://127.0.0.1:8025)"
               alias sail='./vendor/bin/sail'
             '';
           };
