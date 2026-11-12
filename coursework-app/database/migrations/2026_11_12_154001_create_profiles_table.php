@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->unique()->constrained('users')->onDelete('cascade')->onUpdate('cascade');
+            $table->string('display_name');
+            $table->string('profile_image')->nullable();
+            $table->date('date_of_birth')->nullable();
+            $table->string('location')->nullable();
+            $table->text('bio')->nullable();
             $table->timestamps();
         });
     }
