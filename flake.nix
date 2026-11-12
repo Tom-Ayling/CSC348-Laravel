@@ -52,6 +52,7 @@
               pkgs.sqlite
               pkgs.zsh
               pkgs.mailpit
+              pkgs.lazysql
               laravel
             ];
             shellHook = ''
