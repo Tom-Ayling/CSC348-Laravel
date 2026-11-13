@@ -13,6 +13,18 @@ return new class extends Migration
     {
         Schema::create('recipes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('title');
+            $table->string('url_slug')->unique();
+            $table->text('description')->nullable();
+            $table->text('method');
+            $table->unsignedSmallInteger('prep_minutes')->nullable();
+            $table->unsignedSmallInteger('cook_minutes')->nullable();
+            $table->unsignedTinyInteger('servings');
+            $table->string('image_path')->nullable();
+            // Timestamp rather than bool allows for easy sorting
+            $table->timestamp('featured_at')->nullable();
+            $table->timestamp('hidden_at')->nullable();
             $table->timestamps();
         });
     }
