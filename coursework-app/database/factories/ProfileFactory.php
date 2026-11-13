@@ -18,7 +18,17 @@ class ProfileFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'display_name' => fake()->userName(),
+            'profile_image' => fake()->optional()->imageUrl(256),
+            'date_of_birth' => fake()->optional()->date(),
+            'location' => fake()->optional()->randomElement(
+                [
+                    fake()->city(),
+                    fake()->country(),
+                    fake()->county(),
+                ]),
+            'bio' => fake()->optional()->text(),
+
         ];
     }
 }
