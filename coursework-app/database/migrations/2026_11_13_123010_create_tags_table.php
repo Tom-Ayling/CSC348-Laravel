@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
+            $table->string('name')->unique();
+            $table->string('url_slug')->unique();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }
