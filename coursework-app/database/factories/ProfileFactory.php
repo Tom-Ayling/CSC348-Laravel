@@ -18,20 +18,9 @@ class ProfileFactory extends Factory
      */
     public function definition(): array
     {
-
-        $avatar_dir = storage_path('app/public/avatars/');
-        File::ensureDirectoryExists($avatar_dir);         // create Dir if it doesn't exist
-        $existing_images = File::files($avatar_dir);      // Get existing files in avatar dir
-
-        if (count($existing_images) >= 10) {
-            $avatar = fake()->optional()->randomElement($existing_images)->getFilename();
-        } else {
-            $avatar = fake()->optional()->image($avatar_dir, 480, 480);
-        }
-
         return [
             'display_name' => fake()->userName(),
-            'avatar_path' => fake()->optional()->image($avatar_dir, 480, 480),
+            'avatar_path' => fake()->boolean(70) ? $this->avatarPath() : null,
             'date_of_birth' => fake()->optional()->dateTimeBetween('-80 years', '-16 years'),
             'location' => fake()->optional()->randomElement(
                 [
@@ -40,7 +29,26 @@ class ProfileFactory extends Factory
                     fake('en_GB')->county(),
                 ]),
             'bio' => fake()->optional()->text(),
-
         ];
+    }
+
+    /**
+     * Generates up to 10 avatar images, then randomly reuses existing images.
+     * Done to avoid unnecessary image generation and storage when seeding
+     * large numbers of profiles, or repeatedly reseeding.
+     */
+    private function avatarPath(): ?string
+    {
+        $avatar_dir = storage_path('app/public/avatars');
+        File::ensureDirectoryExists($avatar_dir);
+        $existing_images = File::files($avatar_dir);
+
+        if (count($existing_images) >= 10) {
+            $filename = fake()->randomElement($existing_images)->getFilename();
+        } else {
+            $filename = basename(fake()->image($avatar_dir, 480, 480));
+        }
+
+        return "avatars/{$filename}";
     }
 }
