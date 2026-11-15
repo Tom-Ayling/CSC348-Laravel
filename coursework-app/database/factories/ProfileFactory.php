@@ -19,7 +19,7 @@ class ProfileFactory extends Factory
     {
         return [
             'display_name' => fake()->userName(),
-            'profile_image' => fake()->optional()->imageUrl(256),
+            'avatar_path' => fake()->optional()->imageUrl(256),
             'date_of_birth' => fake()->optional()->date(),
             'location' => fake()->optional()->randomElement(
                 [

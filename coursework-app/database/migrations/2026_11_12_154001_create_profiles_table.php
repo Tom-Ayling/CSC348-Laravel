@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->unique()->constrained('users')->onDelete('cascade')->onUpdate('cascade');
             $table->string('display_name');
-            $table->string('profile_image')->nullable();
+            $table->string('avatar_path')->nullable();
             $table->date('date_of_birth')->nullable();
             $table->string('location')->nullable();
             $table->text('bio')->nullable();
