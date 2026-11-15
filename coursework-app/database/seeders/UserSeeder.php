@@ -46,6 +46,7 @@ class UserSeeder extends Seeder
 
         $user->profile()->create([
             'display_name' => $displayName,
+            'bio' => "I am an example {$role->label}",
         ]);
 
         return $user;
