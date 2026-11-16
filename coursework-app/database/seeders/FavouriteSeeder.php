@@ -28,5 +28,23 @@ class FavouriteSeeder extends Seeder
                 Recipe::whereIn('title', $titles)->pluck('id')
             );
         }
+
+        // Random data
+        $this->seedRandomFavourites();
+    }
+
+    /**
+     * Give each user 0 to 5 random favourite recipes.
+     */
+    private function seedRandomFavourites(): void
+    {
+        $recipes = Recipe::all();
+
+        User::all()->each(function (User $user) use ($recipes) {
+            // syncWithoutDetaching skips already favourited recipes, avoiding duplicate key errors
+            $user->favouriteRecipes()->syncWithoutDetaching(
+                $recipes->random(fake()->numberBetween(0, 5))->pluck('id')
+            );
+        });
     }
 }

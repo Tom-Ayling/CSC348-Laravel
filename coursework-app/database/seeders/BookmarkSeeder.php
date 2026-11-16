@@ -27,5 +27,22 @@ class BookmarkSeeder extends Seeder
                 Recipe::whereIn('title', $titles)->pluck('id')
             );
         }
+        // Random bookmarks
+        $this->seedRandomBookmarks();
+    }
+
+    /**
+     * Give each user 0 to 5 random bookmarked recipes.
+     */
+    private function seedRandomBookmarks(): void
+    {
+        $recipes = Recipe::all();
+
+        User::all()->each(function (User $user) use ($recipes) {
+            // syncWithoutDetaching skips already bookmarked recipes, avoiding duplicate key errors
+            $user->bookmarkedRecipes()->syncWithoutDetaching(
+                $recipes->random(fake()->numberBetween(0, min(5, $recipes->count())))->pluck('id')
+            );
+        });
     }
 }
