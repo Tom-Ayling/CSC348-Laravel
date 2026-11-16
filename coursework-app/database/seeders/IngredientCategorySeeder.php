@@ -28,6 +28,8 @@ class IngredientCategorySeeder extends Seeder
             'Spices',
             'Sauces and Condiments',
             'Oils',
+            'Grains',
+            'Baking',
         ];
 
         foreach ($categories as $name) {
