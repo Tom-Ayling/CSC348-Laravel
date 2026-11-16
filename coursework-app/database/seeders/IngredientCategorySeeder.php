@@ -26,8 +26,9 @@ class IngredientCategorySeeder extends Seeder
             'Seeds',
             'Herbs',
             'Spices',
-            'Sauces and Condiments',
+            'Sauces',
             'Oils',
+            'Fats',
             'Grains',
             'Baking',
         ];

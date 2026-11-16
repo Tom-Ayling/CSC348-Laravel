@@ -23,10 +23,10 @@ class IngredientSeeder extends Seeder
             ['name' => 'puff pastry', 'unit' => 'cm', 'categories' => ['Baking']], // e.g a 20cm sheet of pastry
             ['name' => 'bread', 'unit' => 'slice', 'categories' => ['Baking', 'Grains']],
             ['name' => 'potato', 'unit' => 'whole', 'categories' => ['Vegetables']],
-            ['name' => 'baked beans', 'unit' => 'g', 'categories' => ['Pulses and Legumes']],
-            ['name' => 'butter', 'unit' => 'g', 'categories' => ['Eggs and Dairy', 'Oils and Fats']],
+            ['name' => 'baked beans', 'unit' => 'g', 'categories' => ['Pulses', 'Legumes']],
+            ['name' => 'butter', 'unit' => 'g', 'categories' => ['Eggs and Dairy', 'Fats']],
             ['name' => 'cheddar', 'unit' => 'g', 'categories' => ['Eggs and Dairy']],
-            ['name' => 'olive oil', 'unit' => 'tbsp', 'categories' => ['Oils and Fats']],
+            ['name' => 'olive oil', 'unit' => 'tbsp', 'categories' => ['Oils']],
             ['name' => 'salt', 'unit' => 'pinch', 'categories' => ['Spices']],
             ['name' => 'black pepper', 'unit' => 'pinch', 'categories' => ['Spices']],
         ];
