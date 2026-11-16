@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             IngredientSeeder::class,
             TagSeeder::class,
             RecipeSeeder::class,
+            CommentSeeder::class,
 
         ]);
 
