@@ -3,11 +3,93 @@
 namespace App\Models;
 
 use Database\Factories\RecipeFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Fillable(['title', 'description', 'method', 'prep_minutes', 'cook_minutes', 'servings'])]
 class Recipe extends Model
 {
     /** @use HasFactory<RecipeFactory> */
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            // Ensure numbers are returned as ints
+            'prep_minutes' => 'integer',
+            'cook_minutes' => 'integer',
+            'servings' => 'integer',
+            // Ensure dates are returned as objects not strings
+            'featured_at' => 'datetime',
+            'hidden_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * The user who posted this recipe
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * All comments on this recipe, including replies
+     *
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * The tags on this recipe
+     *
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->withTimestamps();
+    }
+
+    /**
+     * The recipe's ingredient list in order
+     *
+     * @return BelongsToMany<Ingredient, $this, IngredientRecipe>
+     */
+    public function ingredients(): BelongsToMany
+    {
+        return $this->belongsToMany(Ingredient::class)
+            ->using(IngredientRecipe::class) // Custom pivot model used so that the pivot can cast its quantity
+            ->withPivot(['id', 'unit_id', 'quantity', 'preparation', 'position'])
+            ->withTimestamps()
+            ->orderByPivot('position');
+    }
+
+    /**
+     * The users that have favourited this recipe
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function favouritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favourites')->withTimestamps();
+    }
+
+    /**
+     * The users that have bookmarked this recipe
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function bookmarkedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'bookmarks')->withTimestamps();
+    }
 }
