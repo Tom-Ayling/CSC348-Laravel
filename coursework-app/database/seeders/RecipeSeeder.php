@@ -120,5 +120,10 @@ class RecipeSeeder extends Seeder
         Recipe::factory()->count(3)->featured()->recycle($users)->create();
         Recipe::factory()->count(2)->hidden()->recycle($users)->create();
 
+        // Random tags seeded here rather than in TagSeeder as tags needs recipes to exist.
+        //
+        Tag::factory()->count(10)->withRecipes()->create();
+        Tag::factory()->count(5)->create();
+
     }
 }

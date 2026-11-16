@@ -41,8 +41,7 @@ class BookmarkSeeder extends Seeder
         User::all()->each(function (User $user) use ($recipes) {
             // syncWithoutDetaching skips already bookmarked recipes, avoiding duplicate key errors
             $user->bookmarkedRecipes()->syncWithoutDetaching(
-                $recipes->random(fake()->numberBetween(0, min(5, $recipes->count())))->pluck('id')
-            );
+                $recipes->random(fake()->numberBetween(0, min(5, $recipes->count())))->pluck('id'));
         });
     }
 }

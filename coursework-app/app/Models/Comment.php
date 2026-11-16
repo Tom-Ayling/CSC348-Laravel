@@ -17,7 +17,7 @@ class Comment extends Model
     use HasFactory, SoftDeletes;
 
     /**
-     * The comment's author, null if the account is deleted.
+     * The comment's author, null if the account is deleted
      *
      * @return BelongsTo<User, $this>
      */
@@ -27,7 +27,7 @@ class Comment extends Model
     }
 
     /**
-     * The recipe the comment belongs to.
+     * The recipe the comment belongs to
      *
      * @return BelongsTo<Recipe, $this>
      */
@@ -37,7 +37,7 @@ class Comment extends Model
     }
 
     /**
-     * The comment's parent, null if not a reply.
+     * The comment's parent, null if not a reply
      *
      * @return BelongsTo<Comment, $this>
      */
@@ -47,7 +47,7 @@ class Comment extends Model
     }
 
     /**
-     * The replies to this comment.
+     * The replies to this comment
      *
      * @return HasMany<Comment, $this>
      */

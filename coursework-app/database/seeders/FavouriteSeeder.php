@@ -43,8 +43,7 @@ class FavouriteSeeder extends Seeder
         User::all()->each(function (User $user) use ($recipes) {
             // syncWithoutDetaching skips already favourited recipes, avoiding duplicate key errors
             $user->favouriteRecipes()->syncWithoutDetaching(
-                $recipes->random(fake()->numberBetween(0, 5))->pluck('id')
-            );
+                $recipes->random(fake()->numberBetween(0, min(5, $recipes->count())))->pluck('id'));
         });
     }
 }

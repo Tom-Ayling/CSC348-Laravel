@@ -20,9 +20,9 @@ class UserSeeder extends Seeder
         $moderatorRole = Role::where('name', 'moderator')->firstOrFail();
         $memberRole = Role::where('name', 'member')->firstOrFail();
 
-        $this->createHardCodedUsers($adminRole, 'admin', 'Example Admin');
-        $this->createHardCodedUsers($moderatorRole, 'moderator', 'Example Mod');
-        $this->createHardCodedUsers($memberRole, 'member', 'Example Mebmer');
+        $this->createHardCodedUser($adminRole, 'admin', 'Example Admin');
+        $this->createHardCodedUser($moderatorRole, 'moderator', 'Example Mod');
+        $this->createHardCodedUser($memberRole, 'member', 'Example Mebmer');
 
         // Random Users
         User::factory()
@@ -34,7 +34,7 @@ class UserSeeder extends Seeder
     }
 
     // Create hardcoded users
-    private function createHardCodedUsers(Role $role, string $username, string $displayName): User
+    private function createHardCodedUser(Role $role, string $username, string $displayName): User
     {
         // Find by the unique key, or start a new model
         $user = User::firstOrNew(['username' => $username]);
