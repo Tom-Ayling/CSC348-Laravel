@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
- * A single entry in a recipe's ingredeients list. e.g 100ml water, room temp
+ * A single entry in a recipe's ingredients list. e.g 100ml water, room temp
  */
 class IngredientRecipe extends Pivot
 {
@@ -23,7 +23,7 @@ class IngredientRecipe extends Pivot
     }
 
     /**
-     * The unit the quantity is measured in. null for quantites like to taste
+     * The unit the quantity is measured in. null for quantities like to taste
      *
      * @return BelongsTo<Unit, $this>
      */

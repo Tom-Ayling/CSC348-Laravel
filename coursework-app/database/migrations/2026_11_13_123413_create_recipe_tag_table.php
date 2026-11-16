@@ -15,6 +15,7 @@ return new class extends Migration
             $table->foreignId('recipe_id')->constrained('recipes')->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreignId('tag_id')->constrained('tags')->cascadeOnDelete()->cascadeOnUpdate();
             $table->primary(['recipe_id', 'tag_id']);
+            $table->index('tag_id'); // Speed up querying of recipes by tag_id, including for cascading deletion.
             $table->timestamps();
         });
     }

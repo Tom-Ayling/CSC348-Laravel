@@ -17,7 +17,7 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'member',
                 'label' => 'Member',
-                'description' => 'A standard user, can create and comment on recipes and favorite them',
+                'description' => 'A standard user, can create and comment on recipes and favourite them',
                 'level' => 1000,
                 'is_default' => true,
             ],

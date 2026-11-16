@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('role_id')->constrained('roles')->onDelete('restrict')->onUpdate('cascade');  // Added a role to the default user table
-            $table->string('username')->unique();                                                           // Changed from name, made unique
+            $table->foreignId('role_id')->constrained('roles')->restrictOnDelete()->cascadeOnUpdate();
+            $table->string('username')->unique();
 
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();

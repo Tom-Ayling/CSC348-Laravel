@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
 
-            $table->string('name')->unique(); // Unique name used apps logic
+            $table->string('name')->unique();
             $table->string('label');          // Name to be used in ui, allows for changing roles display name without breaking logic
             $table->string('description')->nullable();
             $table->unsignedSmallInteger('level')->unique(); // Allows for easy comparison logic

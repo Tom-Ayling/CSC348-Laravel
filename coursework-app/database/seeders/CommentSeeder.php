@@ -76,6 +76,8 @@ class CommentSeeder extends Seeder
 
     /**
      * Create a comment and its replies. Replies must also reference their parents recipe as this relationship cannot be enforced at a db level.
+     *
+     * @param  array<int,mixed>  $data
      */
     private function createComment(Recipe $recipe, array $data, ?Comment $parent = null): void
     {
