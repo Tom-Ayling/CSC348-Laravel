@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\IngredientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['default_unit_id', 'name'])]
 class Ingredient extends Model
 {
-    /** @use HasFactory<TagFactory> */
+    /** @use HasFactory<IngredientFactory> */
     use HasFactory;
 
     /**
