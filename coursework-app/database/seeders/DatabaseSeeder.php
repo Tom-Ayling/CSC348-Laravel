@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             UnitSeeder::class,
             IngredientCategorySeeder::class,
             IngredientSeeder::class,
+            TagSeeder::class,
 
         ]);
 
