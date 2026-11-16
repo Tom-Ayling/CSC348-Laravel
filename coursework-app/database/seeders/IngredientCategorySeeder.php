@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\IngredientCategory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class IngredientCategorySeeder extends Seeder
 {
@@ -11,6 +13,29 @@ class IngredientCategorySeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        // Hard coded data
+        $categories = [
+            'Fruits',
+            'Vegetables',
+            'Meat',
+            'Seafood',
+            'Eggs and Dairy',
+            'Pulses',
+            'Legumes',
+            'Nuts',
+            'Seeds',
+            'Herbs',
+            'Spices',
+            'Sauces and Condiments',
+            'Oils',
+        ];
+
+        foreach ($categories as $name) {
+            IngredientCategory::updateOrCreate(
+                ['name' => $name],
+                ['url_slug' => Str::slug($name)], // Makes name url friendly
+            );
+        }
+
     }
 }
