@@ -21,10 +21,18 @@ class IngredientFactory extends Factory
     public function definition(): array
     {
         return [
-            'default_unit_id' => fn () => Unit::inRandomOrder()->firstOrFail()->id, // Units are seeded from a fixed list, so pick an existing one
-            'name' => fake()->unique()->words(fake()->numberBetween(1, 3), true),                               // Lower case to match the seeded ingredients
-            'url_slug' => fn (array $attributes) => Str::slug($attributes['name']),   // Follows the final name, even if overridden
+            'default_unit_id' => fn () => Unit::inRandomOrder()->firstOrFail()->id, // Units are seeded from a fixed list, so picks an existing one
+            'name' => fake()->unique()->words(fake()->numberBetween(1, 3), true),
+            'url_slug' => $this->generateSlug(...),
         ];
+    }
+
+    /**
+     * @param  array<string,mixed>  $attributes
+     */
+    private function generateSlug(array $attributes): string
+    {
+        return Str::slug($attributes['name']);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Ingredient;
 use App\Models\IngredientCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ class IngredientCategoryFactory extends Factory
     }
 
     /**
-     * @param  array<int,mixed>  $attributes
+     * @param  array<string,mixed>  $attributes
      */
     private function generateSlug(array $attributes): string
     {
