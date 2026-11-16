@@ -12,7 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ingredient_recipe', function (Blueprint $table) {
-            $table->id();
+            $table->id(); // Id kept instead of composite key, to allow for same ingredient to appear multiple times
+
+            $table->foreignId('recipe_id')->constrained('recipes')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('ingredient_id')->constrained('ingredients')->restrictOnDelete()->cascadeOnUpdate();
+            $table->foreignId('unit_id')->nullable()->constrained('units')->restrictOnDelete()->cascadeOnUpdate();
+
+            $table->decimal(9, 4)->nullable(); // Allows up to 99,999.9999
+            $table->string('preparation')->nullable(); // e.g finely chopped
+            $table->unsignedSmallInteger('position'); // Order in list
+
             $table->timestamps();
         });
     }
