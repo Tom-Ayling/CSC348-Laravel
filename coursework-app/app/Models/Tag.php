@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['name', 'description'])]
 class Tag extends Model
 {
+    /** @use HasFactory<TagFactory> */
+    use HasFactory;
+
     /**
      * The recipes with this tag
      *

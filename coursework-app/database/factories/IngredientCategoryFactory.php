@@ -28,6 +28,8 @@ class IngredientCategoryFactory extends Factory
     }
 
     /**
+     * make the name URL friendly
+     *
      * @param  array<string,mixed>  $attributes
      */
     private function generateSlug(array $attributes): string
