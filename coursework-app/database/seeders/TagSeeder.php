@@ -36,5 +36,8 @@ class TagSeeder extends Seeder
                 ],
             );
         }
+
+        // Random factory seeded tags
+        Tag::factory()->count(5)->create();
     }
 }
