@@ -45,5 +45,9 @@ class IngredientSeeder extends Seeder
             );
         }
 
+        // Factory seeded random data, 5 ingredients that are not categorised
+        Ingredient::factory()->count(20)->withCategories()->create();
+        Ingredient::factory()->count(5)->create();
+
     }
 }
