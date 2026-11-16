@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Profile;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\File;
 
@@ -19,7 +20,8 @@ class ProfileFactory extends Factory
     public function definition(): array
     {
         return [
-            'display_name' => fake()->userName(),
+            'user_id' => User::factory(),
+            'display_name' => fake()->name(),
             'avatar_path' => fake()->boolean(70) ? $this->avatarPath() : null,
             'date_of_birth' => fake()->optional()->dateTimeBetween('-80 years', '-16 years'),
             'location' => fake()->optional()->randomElement(
@@ -39,14 +41,14 @@ class ProfileFactory extends Factory
      */
     private function avatarPath(): ?string
     {
-        $avatar_dir = storage_path('app/public/avatars');
-        File::ensureDirectoryExists($avatar_dir);
-        $existing_images = File::files($avatar_dir);
+        $avatarDir = storage_path('app/public/avatars');
+        File::ensureDirectoryExists($avatarDir);
+        $existingImages = File::files($avatarDir);
 
-        if (count($existing_images) >= 10) {
-            $filename = fake()->randomElement($existing_images)->getFilename();
+        if (count($existingImages) >= 10) {
+            $filename = fake()->randomElement($existingImages)->getFilename();
         } else {
-            $filename = basename(fake()->image($avatar_dir, 480, 480));
+            $filename = basename(fake()->image($avatarDir, 480, 480));
         }
 
         return "avatars/{$filename}";
