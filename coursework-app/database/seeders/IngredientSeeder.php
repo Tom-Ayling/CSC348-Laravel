@@ -45,9 +45,19 @@ class IngredientSeeder extends Seeder
             );
         }
 
-        // Factory seeded random data, 5 ingredients that are not categorised
+        // Factory seeded random data,includes Ingredient category random seeders
+        // since withIngredients() relies on ingredients existing
+
+        // Random ingredients with random hard coded categories
         Ingredient::factory()->count(20)->withCategories()->create();
+
+        // Random categories with random existing ingredients
+        IngredientCategory::factory()->count(5)->withIngredients()->create();
+
+        // Random ingredients that don't yet belong to any category
         Ingredient::factory()->count(5)->create();
+        // Random categories that don't yet have any ingredients
+        IngredientCategory::factory()->count(2)->create();
 
     }
 }

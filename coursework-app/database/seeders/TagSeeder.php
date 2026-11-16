@@ -37,7 +37,8 @@ class TagSeeder extends Seeder
             );
         }
 
-        // Random factory seeded tags
+        // Random factory seeded tags, 5 without any recipes yet
+        Tag::factory()->count(10)->withrecipes()->create();
         Tag::factory()->count(5)->create();
     }
 }

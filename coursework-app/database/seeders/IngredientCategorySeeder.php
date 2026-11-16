@@ -40,8 +40,6 @@ class IngredientCategorySeeder extends Seeder
             );
         }
 
-        // Random factory seeded categories,2 without any ingredients yet
-        IngredientCategory::factory()->count(5)->withIngredients()->create();
-        IngredientCategory::factory()->count(2)->create();
+        // Random categories seeded in IngredientSeeder, as withIngredients() needs ingredients to exist
     }
 }
