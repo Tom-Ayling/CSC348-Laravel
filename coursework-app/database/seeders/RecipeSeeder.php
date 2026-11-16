@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Ingredient;
+use App\Models\Recipe;
 use App\Models\Tag;
 use App\Models\Unit;
 use App\Models\User;
@@ -112,6 +113,12 @@ class RecipeSeeder extends Seeder
                 );
             }
         }
+
+        // Factory seeded data, each recipe is by an already existing user, 3 will be featured, 2 will be hidden
+        $users = User::all();
+        Recipe::factory()->count(30)->recycle($users)->create();
+        Recipe::factory()->count(3)->featured()->recycle($users)->create();
+        Recipe::factory()->count(2)->hidden()->recycle($users)->create();
 
     }
 }
