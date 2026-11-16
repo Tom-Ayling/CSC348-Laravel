@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('ingredient_id')->constrained('ingredients')->restrictOnDelete()->cascadeOnUpdate();
             $table->foreignId('unit_id')->nullable()->constrained('units')->restrictOnDelete()->cascadeOnUpdate();
 
-            $table->decimal(9, 4)->nullable(); // Allows up to 99,999.9999
+            $table->decimal('quantity', 9, 4)->nullable(); // Allows up to 99,999.9999
             $table->string('preparation')->nullable(); // e.g finely chopped
             $table->unsignedSmallInteger('position'); // Order in list
 
