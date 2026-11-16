@@ -51,7 +51,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'user' => 'moderator',
-                'title' => 'Beans and cheese on Toast',
+                'title' => 'Beans and Cheese on Toast',
                 'description' => 'A quick meal of beans and cheese on toast.',
                 'prep_minutes' => 5,
                 'cook_minutes' => 10,
