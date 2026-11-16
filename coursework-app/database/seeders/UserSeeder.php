@@ -36,15 +36,16 @@ class UserSeeder extends Seeder
     // Create hardcoded users
     private function createHardCodedUsers(Role $role, string $username, string $displayName): User
     {
-        $user = new User;
+        // Find by the unique key, or start a new model
+        $user = User::firstOrNew(['username' => $username]);
+
         $user->role_id = $role->id;
-        $user->username = $username;
         $user->email = "{$username}@example.com";
         $user->password = Hash::make($username);
-        $user->email_verified_at = now();
+        $user->email_verified_at = $user->email_verified_at ?? now();
         $user->save();
 
-        $user->profile()->create([
+        $user->profile()->updateOrCreate([], [
             'display_name' => $displayName,
             'location' => 'Swansea',
             'date_of_birth' => '2000-01-01',
