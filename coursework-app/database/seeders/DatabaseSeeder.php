@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             RecipeSeeder::class,
             CommentSeeder::class,
             FavouriteSeeder::class,
+            BookmarkSeeder::class,
 
         ]);
 
