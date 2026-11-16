@@ -13,14 +13,15 @@ class UnitSeeder extends Seeder
      */
     public function run(): void
     {
-        // Hard coded data. No Factories as it doesn't make sense to randomly generate units
+        // Hard coded data. No factories as it doesn't make sense to randomly generate units
+        // base factor is given as a string so exact values are used to avoid float approximation
         $units = [
             // Mass base unit g
             ['name' => 'gram', 'abbreviation' => 'g', 'type' => UnitType::Mass, 'base_factor' => '1'],
             ['name' => 'milligram', 'abbreviation' => 'mg', 'type' => UnitType::Mass, 'base_factor' => '0.001'],
             ['name' => 'kilogram', 'abbreviation' => 'kg', 'type' => UnitType::Mass, 'base_factor' => '1000'],
             ['name' => 'pound', 'abbreviation' => 'lb', 'type' => UnitType::Mass, 'base_factor' => '453.59237'],
-            ['name' => 'ounce', 'abbreviation' => 'oz', 'type' => UnitType::Mass, 'base_factor' => '28.349523'],
+            ['name' => 'ounce', 'abbreviation' => 'oz', 'type' => UnitType::Mass, 'base_factor' => '28.349523'], // Rounded from 28.349523125
 
             // Volume base unit ml
             ['name' => 'millilitre', 'abbreviation' => 'ml', 'type' => UnitType::Volume, 'base_factor' => '1'],
@@ -28,7 +29,7 @@ class UnitSeeder extends Seeder
             ['name' => 'teaspoon', 'abbreviation' => 'tsp', 'type' => UnitType::Volume, 'base_factor' => '5'],
             ['name' => 'tablespoon', 'abbreviation' => 'tbsp', 'type' => UnitType::Volume, 'base_factor' => '15'],
             ['name' => 'metric cup', 'abbreviation' => 'cup', 'type' => UnitType::Volume, 'base_factor' => '250'],
-            ['name' => 'pinch', 'abbreviation' => 'pinch', 'type' => UnitType::Volume, 'base_factor' => '0.36'],
+            ['name' => 'pinch', 'abbreviation' => 'pinch', 'type' => UnitType::Volume, 'base_factor' => '0.31'], // Approximate
 
             // Length base unit cm
             ['name' => 'centimetre', 'abbreviation' => 'cm', 'type' => UnitType::Length, 'base_factor' => '1'],
