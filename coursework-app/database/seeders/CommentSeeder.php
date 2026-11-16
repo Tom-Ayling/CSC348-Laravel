@@ -57,6 +57,21 @@ class CommentSeeder extends Seeder
                 $this->createComment($recipe, $data);
             }
         }
+
+        // Random comments, each by a random existing user on a random recipe
+        $users = User::all();
+        $recipes = Recipe::all();
+
+        $randomComments = Comment::factory()->count(60)->recycle($users)->recycle($recipes)->create();
+
+        // 1 to 3 replies on a random selection of comments
+        foreach ($randomComments->random(20) as $parent) {
+            Comment::factory()->count(fake()->numberBetween(1, 3))->replyTo($parent)->recycle($users)->create();
+        }
+
+        // 5 coments from a deleted user, 5 deleted comments
+        Comment::factory()->count(5)->fromDeletedUser()->recycle($recipes)->create();
+        Comment::factory()->count(5)->trashed()->recycle($users)->recycle($recipes)->create();
     }
 
     /**
