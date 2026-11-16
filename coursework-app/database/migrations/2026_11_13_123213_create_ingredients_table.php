@@ -14,12 +14,6 @@ return new class extends Migration
         Schema::create('ingredients', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('category_id')
-                ->nullable()
-                ->constrained('ingredient_categories')
-                ->restrictOnDelete()
-                ->cascadeOnUpdate();
-
             $table->foreignId('default_unit_id')
                 ->constrained('units')
                 ->restrictOnDelete()

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['name'])]
 class IngredientCategory extends Model
@@ -12,10 +12,10 @@ class IngredientCategory extends Model
     /**
      * The ingredients belonging to this category
      *
-     * @return HasMany<Ingredient,$this>
+     * @return BelongsToMany<Ingredient, $this>
      */
-    public function ingredients(): HasMany
+    public function ingredients(): BelongsToMany
     {
-        return $this->hasMany(Ingredient::class, 'category_id');
+        return $this->belongsToMany(Ingredient::class)->withTimestamps();
     }
 }
