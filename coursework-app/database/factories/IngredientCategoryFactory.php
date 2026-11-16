@@ -33,4 +33,16 @@ class IngredientCategoryFactory extends Factory
     {
         return Str::slug($attributes['name']);
     }
+
+    /**
+     *  Make it so the category has some random existing ingredients.
+     */
+    public function withIngredients(int $min = 2, int $max = 6): static
+    {
+        return $this->afterCreating(function (IngredientCategory $category) use ($min, $max) {
+            $category->ingredients()->attach(
+                Ingredient::inRandomOrder()->limit(fake()->numberBetween($min, $max))->pluck('id')
+            );
+        });
+    }
 }
