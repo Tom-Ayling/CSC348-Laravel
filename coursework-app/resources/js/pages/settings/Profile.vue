@@ -50,7 +50,7 @@ const user = computed(() => page.props.auth.user);
                     id="name"
                     class="mt-1 block w-full"
                     name="name"
-                    :default-value="user.name"
+                    :default-value="user.username"
                     required
                     autocomplete="name"
                     placeholder="Full name"

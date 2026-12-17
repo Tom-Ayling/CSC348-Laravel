@@ -33,18 +33,33 @@ defineOptions({
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="username">Username</Label>
                 <Input
-                    id="name"
+                    id="username"
+                    type="text"
+                    required
+                    v-focus
+                    :tabindex="1"
+                    autocomplete="username"
+                    name="username"
+                    placeholder="Username, used to login"
+                />
+                <InputError :message="errors.username" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="name">Display Name</Label>
+                <Input
+                    id="display_name"
                     type="text"
                     required
                     v-focus
                     :tabindex="1"
                     autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
+                    name="display_name"
+                    placeholder="Display Name"
                 />
-                <InputError :message="errors.name" />
+                <InputError :message="errors.display_name" />
             </div>
 
             <div class="grid gap-2">
