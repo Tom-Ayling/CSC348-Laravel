@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\RecipeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +37,48 @@ class Recipe extends Model
     public function getRouteKeyName(): string
     {
         return 'url_slug';
+    }
+
+    /**
+     * only include recipes that have not been hidden
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function visible(Builder $query): void
+    {
+        $query->whereNull('hidden_at');
+    }
+
+    /**
+     * The columns, counts and relationships needed for a recipe card
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forCard(Builder $query): void
+    {
+        $query->select([
+            'id',
+            'user_id',  // user_id and id for eager loading
+            'title',
+            'url_slug',
+            'featured_at',
+            'created_at',
+            'prep_minutes',
+            'cook_minutes',
+            'servings',
+            'image_path',
+
+        ])->with([
+            'user:id,username',
+            'user.profile:id,user_id,display_name',
+            'tags',
+
+        ])->withCount([
+            'comments',
+            'favouritedBy',
+        ]);
     }
 
     /**
