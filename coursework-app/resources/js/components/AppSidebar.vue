@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { BookOpen, ChefHat, FolderGit2, LayoutGrid, LogIn, UserPlus } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,7 +14,8 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, login, register } from '@/routes';
+import { index as recipesIndex } from '@/routes/recipes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -23,6 +24,11 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    {
+        title: 'Recipes',
+        href: recipesIndex(),
+        icon: ChefHat,
+    }
 ];
 
 const footerNavItems: NavItem[] = [
@@ -45,7 +51,7 @@ const footerNavItems: NavItem[] = [
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                        <Link :href="recipesIndex()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
@@ -57,10 +63,35 @@ const footerNavItems: NavItem[] = [
             <NavMain :items="mainNavItems" />
         </SidebarContent>
 
+
+
         <SidebarFooter>
             <NavFooter :items="footerNavItems" />
-            <NavUser />
+
+            <NavUser v-if="$page.props.auth.user" />
+            <SidebarMenu v-else>
+                <SidebarMenuItem>
+                    <SidebarMenuButton as-child tooltip="Log in">
+                        <Link :href="login()">
+                            <LogIn />
+                            <span>Log in</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton as-child tooltip="Register">
+                        <Link :href="register()">
+                            <UserPlus />
+                            <span>Register</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
         </SidebarFooter>
+
+
+
+
     </Sidebar>
     <slot />
 </template>
