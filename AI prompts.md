@@ -223,4 +223,4 @@ what would i write for a docblock above appends
 ```
 ## Explanation
 
-when the model is converted into an array or JSON, the image_url attribute is automaticall added
+when the model is converted into an array or JSON, the image_url attribute is automaticall added. Used to help articulate the comment.
