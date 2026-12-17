@@ -13,7 +13,13 @@ class RecipeController extends Controller
      */
     public function index()
     {
-        //
+        return Recipe::query()
+            ->visible()
+            ->forCard()
+            ->orderByDesc('featured_at')
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(12);
     }
 
     /**
