@@ -30,6 +30,14 @@ class Recipe extends Model
     }
 
     /**
+     * Use the slug in urls instead of the id
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'url_slug';
+    }
+
+    /**
      * The user who posted this recipe
      *
      * @return BelongsTo<User, $this>
