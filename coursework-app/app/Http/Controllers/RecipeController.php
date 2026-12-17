@@ -5,21 +5,29 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Models\Recipe;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class RecipeController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Paginated list of visible recipes, featured first
      */
-    public function index()
+    public function index(): Response
     {
-        return Recipe::query()
+        $recipes = Recipe::query()
             ->visible()
             ->forCard()
             ->orderByDesc('featured_at')
             ->latest()
-            ->orderByDesc('id')
-            ->paginate(12);
+            ->orderByDesc('id') // tiebreaker for seeded recipes that share timestamp
+            ->paginate(12)
+            ->withQueryString();
+
+        return Inertia::render('recipes/Index', [
+            'recipes' => $recipes,
+        ]);
+
     }
 
     /**
