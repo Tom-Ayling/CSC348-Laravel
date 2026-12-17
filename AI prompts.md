@@ -179,7 +179,7 @@ This is the approach I'd recommend for your factory.
 
 `````
 
-## Explination
+## Explanation
 
 avatarPath() was executing before faker chose a value. 
 ```
@@ -188,3 +188,39 @@ avatarPath() was executing before faker chose a value.
     : null,
 ```
 generatesa bool, 50% of the time it is true, ternary operator means if true calls and returns avatarPath(), else returns null
+
+
+# 2
+## model
+chat GPT not logged in
+```
+protected $appends = ['image_url'];
+
+    /**
+     * The public url for the recipes image, null if it doesn't have one
+     */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if ($this->image_path) {
+                return Storage::url($this->image_path);
+            }
+
+            return null;
+        });
+    }
+
+what would i write for a docblock above appends
+```
+## Response
+```
+    /**
+     * Attributes appended to the model's array and JSON representations.
+     *
+     * @var array<int, string>
+     */
+    protected $appends = ['image_url'];
+```
+## Explanation
+
+when the model is converted into an array or JSON, the image_url attribute is automaticall added

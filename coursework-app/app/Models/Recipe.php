@@ -6,17 +6,26 @@ use Database\Factories\RecipeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['title', 'description', 'method', 'prep_minutes', 'cook_minutes', 'servings'])]
 class Recipe extends Model
 {
     /** @use HasFactory<RecipeFactory> */
     use HasFactory;
+
+    /**
+     * Accessors added when the recipe is converted to an array or JSON
+     *
+     * @var list<string>
+     */
+    protected $appends = ['image_url'];
 
     protected function casts(): array
     {
@@ -29,6 +38,22 @@ class Recipe extends Model
             'featured_at' => 'datetime',
             'hidden_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The public url for the recipes image, null if it doesn't have one
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if ($this->image_path) {
+                return Storage::url($this->image_path);
+            }
+
+            return null;
+        });
     }
 
     /**
