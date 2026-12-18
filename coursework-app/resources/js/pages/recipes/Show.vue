@@ -55,6 +55,12 @@ const props = defineProps<{
                     <dd class="ml-1 inline font-medium">{{ recipe.servings }}</dd>
                 </div>
             </dl>
+            <ul v-if="recipe.tags.length" class="mt-4 flex flex-wrap gap-2" aria-label="Tags">
+                <li v-for="tag in recipe.tags" :key="tag.id"
+                    class="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">
+                    {{ tag.name }}
+                </li>
+            </ul>
         </header>
 
     </article>
