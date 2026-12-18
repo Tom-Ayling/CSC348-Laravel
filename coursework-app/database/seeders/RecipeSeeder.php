@@ -8,6 +8,8 @@ use App\Models\Tag;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class RecipeSeeder extends Seeder
@@ -17,6 +19,7 @@ class RecipeSeeder extends Seeder
      */
     public function run(): void
     {
+
         // Hard Coded Data
         $recipes = [
             [
@@ -28,6 +31,7 @@ class RecipeSeeder extends Seeder
                 'servings' => 1,
                 'featured_at' => null,
                 'hidden_at' => null,
+                'image' => 'baked-potato.jpg', // in seeder/images
                 'tags' => ['Budget', 'Dinner', 'Vegetarian'],
                 'ingredients' => [
                     ['potato', 1, 'whole', 'large'],
@@ -58,8 +62,8 @@ class RecipeSeeder extends Seeder
                 'cook_minutes' => 10,
                 'servings' => 1,
                 'featured_at' => now(),
-                'image_path'=> 'avatars/e3202bdaf0d66aac4d4a118105a19ae9.png',
                 'hidden_at' => null,
+                'image' => 'beans-and-cheese-on-toast.jpg', // in seeder/images
                 'tags' => ['Budget', 'Lunch', 'Vegetarian', 'One-pot'],
                 'ingredients' => [
                     ['bread', 2, 'slice', null],
@@ -92,6 +96,7 @@ class RecipeSeeder extends Seeder
             $recipe->servings = $data['servings'];
             $recipe->featured_at = $data['featured_at'];
             $recipe->hidden_at = $data['hidden_at'];
+            $recipe->image_path = $this->storeImage($data['image']);
             $recipe->save();
 
             // Sync instead of attach so that rerunning the seeder doesn't recreate the pivot
@@ -126,5 +131,17 @@ class RecipeSeeder extends Seeder
         Tag::factory()->count(10)->withRecipes()->create();
         Tag::factory()->count(5)->create();
 
+    }
+
+    /**
+     * Copy an image from seeders/images into the public dir, return its stored path
+     */
+    private function storeImage(string $filename): string
+    {
+        return Storage::disk('public')->putFileAs(
+            'recipes',
+            new File(database_path("seeders/images/{$filename}")),
+            $filename,
+        );
     }
 }

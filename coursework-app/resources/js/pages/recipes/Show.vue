@@ -62,6 +62,8 @@ const props = defineProps<{
                 </li>
             </ul>
         </header>
+        <img v-if="recipe.image_url" :src="recipe.image_url" :alt="recipe.title"
+            class="mb-8 aspect-video w-full rounded-xl object-cover" />
 
     </article>
 </template>
