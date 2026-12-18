@@ -3,11 +3,14 @@ import { Head } from '@inertiajs/vue3';
 import { CalendarDays, MapPin } from '@lucide/vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/composables/useInitials';
+import Pagination from '@/components/Pagination.vue';
+import RecipeCard from '@/components/RecipeCard.vue';
 import { show as showUser } from '@/routes/users';
-import type { PublicProfile, } from '@/types/recipes';
+import type { Paginated, PublicProfile, RecipeSummary, } from '@/types/recipes';
 
 type Props = {
     profile: PublicProfile;
+    recipes: Paginated<RecipeSummary>;
 };
 
 defineProps<Props>();
@@ -55,6 +58,17 @@ defineOptions({
                 <p v-if="profile.bio" class="max-w-prose whitespace-pre-line">{{ profile.bio }}</p>
             </div>
         </header>
+        <section aria-labelledby="recipes-heading" class="flex flex-col gap-4">
+            <h2 id="recipes-heading" class="text-xl font-semibold">Recipes</h2>
+
+            <template v-if="recipes.data.length">
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <RecipeCard v-for="recipe in recipes.data" :key="recipe.id" :recipe="recipe" />
+                </div>
+                <Pagination :links="recipes.links" :only="['recipes']" />
+            </template>
+            <p v-else class="text-muted-foreground">No recipes yet.</p>
+        </section>
     </div>
 
 </template>
