@@ -18,7 +18,14 @@ class UserController extends Controller
             'bio' => $user->profile?->bio,
             'joined' => $user->created_at?->format('F Y'),
         ];
+        $recipes = $user->recipes()
+            ->visible()
+            ->forCard()
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(6, pageName: 'recipes_page')
+            ->withQueryString();
 
-        return ['profile' => $profile];
+        return ['profile' => $profile, 'recipes' => $recipes];
     }
 }

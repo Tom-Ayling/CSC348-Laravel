@@ -126,6 +126,10 @@ class RecipeSeeder extends Seeder
         Recipe::factory()->count(3)->featured()->recycle($users)->create();
         Recipe::factory()->count(2)->hidden()->recycle($users)->create();
 
+        // Used for testing pagination on user page
+        $member = User::where('username', 'member')->firstOrFail();
+        Recipe::factory()->count(30)->for($member)->create();
+
         // Random tags seeded here rather than in TagSeeder as tags needs recipes to exist.
         //
         Tag::factory()->count(10)->withRecipes()->create();
