@@ -37,6 +37,18 @@ const props = defineProps<{
                 by
                 <AuthorLink :user="recipe.user" />
             </p>
+            <ul v-if="recipe.tags.length" class="flex flex-wrap gap-1.5" aria-label="Tags">
+                <li v-for="tag in recipe.tags.slice(0, 3)" :key="tag.id"
+                    class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+                    {{ tag.name }}
+                </li>
+
+                <li v-if="recipe.tags.length > 3"
+                    class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+                    +{{ recipe.tags.length - 3 }}
+                </li>
+            </ul>
+
         </div>
     </article>
 </template>
