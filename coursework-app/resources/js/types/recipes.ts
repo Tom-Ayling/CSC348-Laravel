@@ -64,3 +64,15 @@ export type Recipe = Omit<RecipeSummary, 'comments_count' | 'favourited_by_count
     method: string;
     ingredients: RecipeIngredient[];
 };
+
+/** A comment from CommentResource */
+export type RecipeComment = {
+    id: number;
+    parent_id: number | null;
+    deleted: boolean;
+    comment_text: string | null;
+    user: Author | null;
+    created_at: string;
+    created_at_human: string;
+    replies: RecipeComment[];
+};
