@@ -11,10 +11,11 @@ import { onBeforeUnmount, ref } from 'vue';
 const props = defineProps<{
     tags: TagOption[];
     recipe?: EditableRecipe;
+    prefillTitle?: string;
 }>();
 
 const form = useForm({
-    title: props.recipe?.title ?? '',
+    title: props.recipe?.title ?? props.prefillTitle ?? '',
     description: props.recipe?.description ?? '',
     method: props.recipe?.method ?? '',
     prep_minutes: props.recipe?.prep_minutes ?? '',

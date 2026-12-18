@@ -42,12 +42,13 @@ class RecipeController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request): Response
     {
         Gate::authorize('create', Recipe::class);
 
         return Inertia::render('recipes/Create', [
             'tags' => Tag::orderBy('name')->get(['id', 'name']),
+            'prefillTitle' => $request->string('title')->trim()->limit(120, '')->toString(), // from ?title=, e.g. the inspiration page
         ]);
     }
 

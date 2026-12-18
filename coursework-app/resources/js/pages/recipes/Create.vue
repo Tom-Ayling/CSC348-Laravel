@@ -13,7 +13,7 @@ defineOptions({
     },
 });
 
-defineProps<{ tags: TagOption[] }>();
+defineProps<{ tags: TagOption[]; prefillTitle: string }>();
 </script>
 
 <template>
@@ -21,6 +21,6 @@ defineProps<{ tags: TagOption[] }>();
     <Head title="New recipe" />
     <div class="flex flex-col gap-6 p-4">
         <h1 class="text-2xl font-semibold">New recipe</h1>
-        <RecipeForm :tags="tags" />
+        <RecipeForm :tags="tags" :prefill-title="prefillTitle" />
     </div>
 </template>
