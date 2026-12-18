@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ModerationActionType;
 use App\Http\Requests\StoreCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
+use App\Models\ModerationAction;
 use App\Models\Recipe;
 use App\Notifications\CommentReplied;
 use App\Notifications\RecipeCommented;
@@ -56,11 +58,16 @@ class CommentController extends Controller
     /**
      * soft delete a comment so its replies stay in the thread
      */
-    public function destroy(Comment $comment): CommentResource
+    public function destroy(Request $request, Comment $comment): CommentResource
     {
         Gate::authorize('delete', $comment);
 
         $comment->delete();
+
+        // deleting own comment isn't logged
+        if (! $comment->user()->is($request->user())) {
+            ModerationAction::record($comment, $request->user(), ModerationActionType::CommentDeleted);
+        }
 
         return new CommentResource($comment);
     }
