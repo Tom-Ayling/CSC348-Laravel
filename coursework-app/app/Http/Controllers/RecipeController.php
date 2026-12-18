@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
+use App\Http\Resources\CommentResource;
 use App\Models\Recipe;
 use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
@@ -62,9 +63,28 @@ class RecipeController extends Controller
         $ingredients = new Collection($recipe->ingredients->pluck('pivot'));
         $ingredients->load('unit');
 
+        // Each level of a thread if a dleted comment has replies, the comment is shown as [comment deleted] so replies make sense,
+        $thread = fn ($query) => $query
+            ->withTrashed()
+            ->where(fn ($query) => $query->whereNull('comments.deleted_at')->orWhereHas('replies')) // keep a comment if it has replies or is not deleted
+            ->with(['user:id,username', 'user.profile:id,user_id,display_name'])
+            ->oldest();
+
+        // Loaded separately, not onto $recipe, so raw comments (and deleted text) are never serialised
+        $comments = $recipe->comments()
+            ->whereNull('parent_id')
+            ->tap($thread)
+            ->with([
+                'replies' => $thread,
+                'replies.replies' => $thread,
+            ])
+            ->get();
+
         return Inertia::render('recipes/Show', [
             'recipe' => $recipe,
+            'comments' => CommentResource::collection($comments)->resolve(),
         ]);
+
     }
 
     /**
