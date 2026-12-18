@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import AuthorLink from '@/components/AuthorLink.vue';
+import RecipeCard from '@/components/RecipeCard.vue';
 import { index } from '@/routes/recipes';
 import type { Paginated, RecipeSummary } from '@/types/recipes';
 
@@ -14,9 +14,14 @@ defineProps<{ recipes: Paginated<RecipeSummary> }>();
 <template>
 
     <Head title="Recipes" />
-    <ul class="space-y-1 p-6">
-        <li v-for="recipe in recipes.data" :key="recipe.id">{{ recipe.title }} by
-            <AuthorLink :user="recipe.user" />
-        </li>
-    </ul>
+    <div class="p-4 md:p-6">
+        <h1 class="mb-6 text-2xl font-semibold tracking-tight">Recipes</h1>
+
+        <ul role="list" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <li v-for="recipe in recipes.data" :key="recipe.id">
+                <RecipeCard :recipe="recipe" />
+            </li>
+        </ul>
+    </div>
+
 </template>
