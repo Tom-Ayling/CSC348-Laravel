@@ -1,3 +1,28 @@
+
+/** A tag in the recipe form */
+export type TagOption = Pick<Tag, 'id' | 'name'>;
+
+/** recipe's current values for the edit form */
+export type EditableRecipe = {
+    title: string;
+    url_slug: string;
+    description: string | null;
+    method: string;
+    prep_minutes: number | null;
+    cook_minutes: number | null;
+    servings: number;
+    image_url: string | null;
+    tag_ids: number[];
+};
+
+/** what a user can do with a recipe */
+export type RecipePermissions = {
+    update: boolean;
+    delete: boolean;
+    feature: boolean;
+    hide: boolean;
+};
+
 /** a single entry in a paginator's links array */
 export type PaginationLink = {
     url: string | null; // null for disabled links

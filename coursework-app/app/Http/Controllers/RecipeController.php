@@ -6,8 +6,11 @@ use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Recipe;
+use App\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,15 +42,26 @@ class RecipeController extends Controller
      */
     public function create()
     {
-        //
+        Gate::authorize('create', Recipe::class);
+
+        return Inertia::render('recipes/Create', [
+            'tags' => Tag::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRecipeRequest $request)
+    public function store(StoreRecipeRequest $request): RedirectResponse
     {
-        //
+        $recipe = new Recipe($request->safe()->except(['tags', 'image']));
+
+        $recipe->image_path = $request->file('image')?->store('recipes', 'public');
+        $request->user()->recipes()->save($recipe);
+
+        $recipe->tags()->sync($request->validated('tags', []));
+
+        return to_route('recipes.show', $recipe)->with('success', 'Recipe created.');
     }
 
     /**
@@ -99,24 +113,56 @@ class RecipeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Recipe $recipe)
+    public function edit(Recipe $recipe): Response
     {
-        //
+        Gate::authorize('update', $recipe);
+
+        return Inertia::render('recipes/Edit', [
+            'recipe' => [
+                ...$recipe->only(['title', 'url_slug', 'description', 'method', 'prep_minutes', 'cook_minutes', 'servings', 'image_url']),
+                'tag_ids' => $recipe->tags()->pluck('tags.id'),
+            ],
+            'tags' => Tag::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRecipeRequest $request, Recipe $recipe)
+    public function update(UpdateRecipeRequest $request, Recipe $recipe): RedirectResponse
     {
-        //
+        $recipe->fill($request->safe()->except(['tags', 'image']));
+
+        $oldImage = null;
+        if ($request->hasFile('image')) {
+            $oldImage = $recipe->image_path;
+            $recipe->image_path = $request->file('image')->store('recipes', 'public');
+        }
+
+        $recipe->save();
+        $recipe->tags()->sync($request->validated('tags', []));
+
+        // Only delete old file after new one is saved
+        if ($oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        return to_route('recipes.show', $recipe)->with('success', 'Recipe updated.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Recipe $recipe)
+    public function destroy(Recipe $recipe): RedirectResponse
     {
-        //
+        Gate::authorize('delete', $recipe);
+
+        $recipe->delete();
+
+        if ($recipe->image_path) {
+            Storage::disk('public')->delete($recipe->image_path);
+        }
+
+        return to_route('recipes.index')->with('success', 'Recipe deleted.');
     }
 }
