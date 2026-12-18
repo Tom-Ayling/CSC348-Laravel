@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\InspirationController;
+use App\Http\Controllers\ModerationLogController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -27,5 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::resource('recipes', RecipeController::class)->only(['index', 'show']);
 
 Route::get('users/{user:username}', [UserController::class, 'show'])->name('users.show');
+
+Route::get('moderation/log', ModerationLogController::class)->middleware('can:moderate')->name('moderation.log');
 
 require __DIR__.'/settings.php';
