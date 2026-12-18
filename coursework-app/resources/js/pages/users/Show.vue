@@ -6,11 +6,12 @@ import { getInitials } from '@/composables/useInitials';
 import Pagination from '@/components/Pagination.vue';
 import RecipeCard from '@/components/RecipeCard.vue';
 import { show as showUser } from '@/routes/users';
-import type { Paginated, PublicProfile, RecipeSummary, } from '@/types/recipes';
+import type { Paginated, PublicProfile, RecipeSummary, UserComment, } from '@/types/recipes';
 
 type Props = {
     profile: PublicProfile;
     recipes: Paginated<RecipeSummary>;
+    comments: Paginated<UserComment>;
 };
 
 defineProps<Props>();
@@ -69,6 +70,21 @@ defineOptions({
             </template>
             <p v-else class="text-muted-foreground">No recipes yet.</p>
         </section>
-    </div>
+        <section aria-labelledby="comments-heading" class="flex flex-col gap-4">
+            <h2 id="comments-heading" class="text-xl font-semibold">Comments</h2>
 
+            <template v-if="comments.data.length">
+                <ul class="divide-y">
+                    <li v-for="comment in comments.data" :key="comment.id" class="py-4">
+                        <p class="text-sm text-muted-foreground">
+                            <time :datetime="comment.created_at">{{ comment.created_at }}</time>
+                        </p>
+                        <p class="mt-1 line-clamp-3 whitespace-pre-line">{{ comment.comment_text }}</p>
+                    </li>
+                </ul>
+                <Pagination :links="comments.links" :only="['comments']" />
+            </template>
+            <p v-else class="text-muted-foreground">No comments yet.</p>
+        </section>
+    </div>
 </template>

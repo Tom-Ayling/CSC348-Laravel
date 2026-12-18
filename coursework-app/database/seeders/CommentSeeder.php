@@ -69,6 +69,10 @@ class CommentSeeder extends Seeder
             Comment::factory()->count(fake()->numberBetween(1, 3))->replyTo($parent)->recycle($users)->create();
         }
 
+        // to test pagination on user page
+        $member = $users->firstWhere('username', 'member');
+        Comment::factory()->count(30)->for($member)->recycle($recipes)->create();
+
         // 5 coments from a deleted user, 5 deleted comments
         Comment::factory()->count(5)->fromDeletedUser()->recycle($recipes)->create();
         Comment::factory()->count(5)->trashed()->recycle($users)->recycle($recipes)->create();
