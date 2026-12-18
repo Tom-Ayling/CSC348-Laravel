@@ -6,6 +6,7 @@ import CommentItem from '@/components/CommentItem.vue';
 import { index, show, destroy, edit, favourite, hide, feature } from '@/routes/recipes';
 import type { Recipe, RecipeComment, RecipePermissions } from '@/types/recipes';
 import { Eye, EyeOff, Heart, Pencil, Star, Trash } from '@lucide/vue';
+import { computed } from 'vue';
 
 defineOptions({
     layout: (props: { recipe: Recipe }) => ({
@@ -23,7 +24,12 @@ const props = defineProps<{
     favourited: boolean;
 }>();
 
-
+const steps = computed(() =>
+    props.recipe.method
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^\s*\d+[.)]\s*/, '').trim())
+        .filter(Boolean),
+);
 function deleteRecipe() {
     if (confirm('Delete this recipe? This cannot be undone.')) {
         router.delete(destroy.url(props.recipe.url_slug));
@@ -146,10 +152,8 @@ function toggleFavourite() {
                 <h2 id="method-heading" class="mb-3 text-xl font-semibold">
                     Method
                 </h2>
-                <ol class="list-none space-y-3 ">
-                    <li v-for="(step, i) in recipe.method.split('\n').filter(step => step !== '')" :key="i">
-                        {{ step }}
-                    </li>
+                <ol class="list-decimal space-y-2 pl-6">
+                    <li v-for="(step, i) in steps" :key="i">{{ step }}</li>
                 </ol>
             </section>
         </div>
