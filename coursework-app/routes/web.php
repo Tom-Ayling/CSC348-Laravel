@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\InspirationController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('recipes.comments', CommentController::class)
         ->shallow()
         ->only(['store', 'update', 'destroy']);
+
+    Route::get('inspiration', InspirationController::class)->name('inspiration');
 
 });
 
