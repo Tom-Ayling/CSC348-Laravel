@@ -44,3 +44,23 @@ export type RecipeSummary = {
     comments_count: number;
     favourited_by_count: number;
 };
+
+/** A recipes ingredient*/
+export type RecipeIngredient = {
+    id: number;
+    name: string;
+    pivot: {
+        id: number;
+        quantity: string | null; // decimal cast a string
+        preparation: string | null;
+        position: number;
+        unit: { id: number; name: string; abbreviation: string } | null;
+    };
+};
+
+/** A full Recipe as loaded by recipe/show */
+export type Recipe = Omit<RecipeSummary, 'comments_count' | 'favourited_by_count'> & {
+    description: string | null;
+    method: string;
+    ingredients: RecipeIngredient[];
+};
