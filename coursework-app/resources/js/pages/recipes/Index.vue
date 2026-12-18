@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import RecipeCard from '@/components/RecipeCard.vue';
 import { index } from '@/routes/recipes';
+import Pagination from '@/components/Pagination.vue';
 import type { Paginated, RecipeSummary } from '@/types/recipes';
 
 defineOptions({
@@ -22,6 +23,9 @@ defineProps<{ recipes: Paginated<RecipeSummary> }>();
                 <RecipeCard :recipe="recipe" />
             </li>
         </ul>
+        <div class="mt-auto">
+            <Pagination :links="recipes.links" />
+        </div>
     </div>
 
 </template>
