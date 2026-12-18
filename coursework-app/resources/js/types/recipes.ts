@@ -13,6 +13,7 @@ export type EditableRecipe = {
     servings: number;
     image_url: string | null;
     tag_ids: number[];
+    ingredients: EditableIngredient[];
 };
 
 /** what a user can do with a recipe */
@@ -142,4 +143,26 @@ export type InspirationMeal = {
     image_url: string | null;
     source_url: string | null; // empty if TheMealDB has no source
     ingredients: { name: string; measure: string }[];
+};
+
+/** An ingredient in the recipe's dropdown */
+export type IngredientOption = {
+    id: number;
+    name: string;
+    default_unit_id: number;
+};
+
+/** a unit in the recipe's dropdown */
+export type UnitOption = {
+    id: number;
+    name: string;
+    abbreviation: string;
+};
+
+/** a recipe's ingredients for the edit form */
+export type EditableIngredient = {
+    name: string;
+    quantity: number | null; // null with a null unit means "to taste"
+    unit_id: number | null;
+    preparation: string | null;
 };

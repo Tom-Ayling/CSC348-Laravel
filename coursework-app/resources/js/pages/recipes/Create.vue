@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RecipeForm from '@/components/RecipeForm.vue';
 import { create, index } from '@/routes/recipes';
-import type { TagOption } from '@/types/recipes';
+import type { TagOption, IngredientOption, UnitOption } from '@/types/recipes';
 import { Head } from '@inertiajs/vue3';
 
 defineOptions({
@@ -13,7 +13,12 @@ defineOptions({
     },
 });
 
-defineProps<{ tags: TagOption[]; prefillTitle: string }>();
+defineProps<{
+    tags: TagOption[];
+    ingredientOptions: IngredientOption[];
+    units: UnitOption[];
+    prefillTitle: string;
+}>();
 </script>
 
 <template>
@@ -21,6 +26,6 @@ defineProps<{ tags: TagOption[]; prefillTitle: string }>();
     <Head title="New recipe" />
     <div class="flex flex-col gap-6 p-4">
         <h1 class="text-2xl font-semibold">New recipe</h1>
-        <RecipeForm :tags="tags" :prefill-title="prefillTitle" />
+        <RecipeForm :tags="tags" :ingredient-options="ingredientOptions" :units="units" :prefill-title="prefillTitle" />
     </div>
 </template>

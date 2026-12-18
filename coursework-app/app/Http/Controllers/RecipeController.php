@@ -6,11 +6,14 @@ use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
+use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\Tag;
+use App\Models\Unit;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -47,7 +50,7 @@ class RecipeController extends Controller
         Gate::authorize('create', Recipe::class);
 
         return Inertia::render('recipes/Create', [
-            'tags' => Tag::orderBy('name')->get(['id', 'name']),
+            ...$this->formOptions(),
             'prefillTitle' => $request->string('title')->trim()->limit(120, '')->toString(), // from ?title=, e.g. the inspiration page
         ]);
     }
@@ -57,12 +60,17 @@ class RecipeController extends Controller
      */
     public function store(StoreRecipeRequest $request): RedirectResponse
     {
-        $recipe = new Recipe($request->safe()->except(['tags', 'image']));
+        $recipe = new Recipe($request->safe()->except(['tags', 'ingredients', 'image']));
 
         $recipe->image_path = $request->file('image')?->store('recipes', 'public');
-        $request->user()->recipes()->save($recipe);
 
-        $recipe->tags()->sync($request->validated('tags', []));
+        // all or nothing: never a recipe saved without its tags or ingredients
+        DB::transaction(function () use ($request, $recipe): void {
+            $request->user()->recipes()->save($recipe);
+
+            $recipe->tags()->sync($request->validated('tags', []));
+            $recipe->replaceIngredients($request->validated('ingredients'));
+        });
 
         return to_route('recipes.show', $recipe)->with('success', 'Recipe created.');
     }
@@ -126,8 +134,15 @@ class RecipeController extends Controller
             'recipe' => [
                 ...$recipe->only(['title', 'url_slug', 'description', 'method', 'prep_minutes', 'cook_minutes', 'servings', 'image_url']),
                 'tag_ids' => $recipe->tags()->pluck('tags.id'),
+                // ingredients() is ordered by position, so the rows come back in the saved order
+                'ingredients' => $recipe->ingredients->map(fn (Ingredient $ingredient): array => [
+                    'name' => $ingredient->name,
+                    'quantity' => $ingredient->pivot->quantity === null ? null : (float) $ingredient->pivot->quantity, // "200.0000" becomes 200
+                    'unit_id' => $ingredient->pivot->unit_id,
+                    'preparation' => $ingredient->pivot->preparation,
+                ]),
             ],
-            'tags' => Tag::orderBy('name')->get(['id', 'name']),
+            ...$this->formOptions(),
         ]);
     }
 
@@ -136,7 +151,7 @@ class RecipeController extends Controller
      */
     public function update(UpdateRecipeRequest $request, Recipe $recipe): RedirectResponse
     {
-        $recipe->fill($request->safe()->except(['tags', 'image']));
+        $recipe->fill($request->safe()->except(['tags', 'ingredients', 'image']));
 
         $oldImage = null;
         if ($request->hasFile('image')) {
@@ -144,8 +159,12 @@ class RecipeController extends Controller
             $recipe->image_path = $request->file('image')->store('recipes', 'public');
         }
 
-        $recipe->save();
-        $recipe->tags()->sync($request->validated('tags', []));
+        DB::transaction(function () use ($request, $recipe): void {
+            $recipe->save();
+
+            $recipe->tags()->sync($request->validated('tags', []));
+            $recipe->replaceIngredients($request->validated('ingredients'));
+        });
 
         // Only delete old file after new one is saved
         if ($oldImage) {
@@ -205,5 +224,19 @@ class RecipeController extends Controller
         $request->user()->favouriteRecipes()->toggle($recipe->id);
 
         return back();
+    }
+
+    /**
+     * tags, ingredient suggestions and units for the recipe form
+     *
+     * @return array<string, mixed>
+     */
+    private function formOptions(): array
+    {
+        return [
+            'tags' => Tag::orderBy('name')->get(['id', 'name']),
+            'ingredientOptions' => Ingredient::orderBy('name')->get(['id', 'name', 'default_unit_id']),
+            'units' => Unit::orderBy('name')->get(['id', 'name', 'abbreviation']),
+        ];
     }
 }

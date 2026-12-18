@@ -20,6 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['store', 'update', 'destroy']);
 
     Route::get('inspiration', InspirationController::class)->name('inspiration');
+    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 
 });
 

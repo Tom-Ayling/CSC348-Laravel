@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RecipeForm from '@/components/RecipeForm.vue';
 import { edit, index, show } from '@/routes/recipes';
-import type { EditableRecipe, TagOption } from '@/types/recipes';
+import type { EditableRecipe, TagOption, IngredientOption, UnitOption } from '@/types/recipes';
 import { Head } from '@inertiajs/vue3';
 
 defineOptions({
@@ -16,6 +16,8 @@ defineOptions({
 
 defineProps<{
     tags: TagOption[];
+    ingredientOptions: IngredientOption[];
+    units: UnitOption[];
     recipe: EditableRecipe;
 }>();
 </script>
@@ -25,6 +27,6 @@ defineProps<{
     <Head title="Edit recipe" />
     <div class="flex flex-col gap-6 p-4">
         <h1 class="text-2xl font-semibold">Edit {{ recipe.title }}</h1>
-        <RecipeForm :tags="tags" :recipe="recipe" />
+        <RecipeForm :tags="tags" :ingredient-options="ingredientOptions" :units="units" :recipe="recipe" />
     </div>
 </template>

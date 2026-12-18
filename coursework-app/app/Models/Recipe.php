@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -82,6 +83,31 @@ class Recipe extends Model
         }
 
         return $slug;
+    }
+
+    /**
+     * Replace the ingredient list, in the order given creating missing ingredients
+     * detach and attach rather than sync(), to stop rows merging for same ingredient
+     *
+     * @param  array<int, array{name: string, quantity?: string|null, unit_id?: int|string|null, preparation?: string|null}>  $rows
+     */
+    public function replaceIngredients(array $rows): void
+    {
+        DB::transaction(function () use ($rows): void {
+            $this->ingredients()->detach();
+
+            foreach (array_values($rows) as $i => $row) {
+                $unitId = isset($row['unit_id']) ? (int) $row['unit_id'] : null;
+                $ingredient = Ingredient::findOrCreateByName($row['name'], $unitId);
+
+                $this->ingredients()->attach($ingredient->id, [
+                    'unit_id' => $unitId,
+                    'quantity' => $row['quantity'] ?? null,
+                    'preparation' => $row['preparation'] ?? null,
+                    'position' => $i + 1,
+                ]);
+            }
+        });
     }
 
     /**

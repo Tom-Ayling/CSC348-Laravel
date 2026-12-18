@@ -133,6 +133,19 @@
 }
 
 @layer base {
+        /* built-in browser controls (select lists, datalist suggestions, spinners, scrollbars) follow the app's theme */
+    :root {
+        color-scheme: light;
+    }
+
+    .dark {
+        color-scheme: dark;
+    }
+
+    option {
+        @apply bg-background text-foreground;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }

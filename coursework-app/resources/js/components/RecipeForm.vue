@@ -4,15 +4,42 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index, show, store, update } from '@/routes/recipes';
-import type { EditableRecipe, TagOption } from '@/types/recipes';
+import type { EditableIngredient, EditableRecipe, IngredientOption, TagOption, UnitOption } from '@/types/recipes';
 import { Link, useForm } from '@inertiajs/vue3';
-import { onBeforeUnmount, ref } from 'vue';
+import { nextTick, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
     tags: TagOption[];
+    ingredientOptions: IngredientOption[];
+    units: UnitOption[];
     recipe?: EditableRecipe;
     prefillTitle?: string;
 }>();
+
+/** ingredient row in the form */
+type IngredientFormRow = {
+    key: number;
+    name: string;
+    quantity: number | string;
+    unit_id: number | null;
+    preparation: string;
+};
+
+let nextRowKey = 0;
+
+
+
+function newRow(values?: EditableIngredient): IngredientFormRow {
+    return {
+        key: nextRowKey++,
+        name: values?.name ?? '',
+        quantity: values?.quantity ?? '',
+        unit_id: values?.unit_id ?? null,
+        preparation: values?.preparation ?? '',
+    };
+}
+
+
 
 const form = useForm({
     title: props.recipe?.title ?? props.prefillTitle ?? '',
@@ -22,11 +49,14 @@ const form = useForm({
     cook_minutes: props.recipe?.cook_minutes ?? '',
     servings: props.recipe?.servings ?? 4,
     tags: props.recipe?.tag_ids ?? [],
+    ingredients: props.recipe?.ingredients.map((row) => newRow(row)) ?? [newRow()],
     image: null as File | null,
 });
 
 const textareaClass =
     'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm';
+
+const selectClass = textareaClass;
 
 function errorAttrs(field: string) {
     const hasError = Boolean((form.errors as Record<string, string | undefined>)[field]);
@@ -36,6 +66,23 @@ function errorAttrs(field: string) {
         'aria-describedby': hasError ? `${field}-error` : undefined,
     };
 }
+
+function fieldError(field: string) {
+    return (form.errors as Record<string, string | undefined>)[field];
+}
+
+async function addIngredient() {
+    form.ingredients.push(newRow());
+    await nextTick();
+    document.getElementById(`ingredient-${form.ingredients.length - 1}`)?.focus();
+}
+
+function removeIngredient(i: number) {
+    form.ingredients.splice(i, 1);
+    document.getElementById('add-ingredient')?.focus();
+}
+
+
 
 const preview = ref(props.recipe?.image_url ?? null);
 
@@ -80,6 +127,77 @@ function submit() {
                 v-bind="errorAttrs('description')" />
             <InputError id="description-error" :message="form.errors.description" />
         </div>
+
+
+
+        <fieldset class="grid gap-3">
+            <legend class="mb-1 text-sm font-medium">Ingredients</legend>
+            <p class="text-sm text-muted-foreground">
+                Pick a suggestion or type a new ingredient. Leave the quantity and unit empty for "to taste".
+            </p>
+
+            <!-- one shared list of suggestions for every ingredient field -->
+            <datalist id="ingredient-names">
+                <option v-for="option in ingredientOptions" :key="option.id" :value="option.name" />
+            </datalist>
+
+            <fieldset v-for="(row, i) in form.ingredients" :key="row.key"
+                class="grid items-start gap-3 rounded-md border p-3 sm:grid-cols-[2fr_1fr_1.5fr_2fr_auto]">
+                <legend class="sr-only">Ingredient {{ i + 1 }}</legend>
+
+                <div class="grid gap-1.5">
+                    <Label :for="`ingredient-${i}`">Ingredient</Label>
+                    <Input :id="`ingredient-${i}`" v-model="row.name" list="ingredient-names" autocomplete="off"
+                        v-bind="errorAttrs(`ingredients.${i}.name`)" " />
+                    <InputError :id="`ingredients.${i}.name-error`" :message="fieldError(`ingredients.${i}.name`)" />
+                </div>
+
+                <div class="grid gap-1.5">
+                    <Label :for="`quantity-${i}`">Quantity</Label>
+                    <Input :id="`quantity-${i}`" v-model="row.quantity" type="number" min="0" step="any"
+                        v-bind="errorAttrs(`ingredients.${i}.quantity`)" " />
+                    <InputError :id="`ingredients.${i}.quantity-error`"
+                        :message="fieldError(`ingredients.${i}.quantity`)" />
+                </div>
+
+                <div class="grid gap-1.5">
+                    <Label :for="`unit-${i}`">Unit</Label>
+                    <select :id="`unit-${i}`" v-model="row.unit_id" :class="selectClass"
+                        v-bind="errorAttrs(`ingredients.${i}.unit_id`)">
+                        <option :value="null">No unit</option>
+                        <option v-for="unit in units" :key="unit.id" :value="unit.id">
+                            {{ unit.name }} ({{ unit.abbreviation }})
+                        </option>
+                    </select>
+                    <InputError :id="`ingredients.${i}.unit_id-error`"
+                        :message="fieldError(`ingredients.${i}.unit_id`)" />
+                </div>
+
+                <div class="grid gap-1.5">
+                    <Label :for="`preparation-${i}`">Preparation</Label>
+                    <Input :id="`preparation-${i}`" v-model="row.preparation" placeholder="e.g. finely chopped"
+                        v-bind="errorAttrs(`ingredients.${i}.preparation`)" />
+                    <InputError :id="`ingredients.${i}.preparation-error`"
+                        :message="fieldError(`ingredients.${i}.preparation`)" />
+                </div>
+
+                <Button type="button" variant="ghost" class="sm:mt-6" @click="removeIngredient(i)">
+                    <Trash /> Remove<span class="sr-only"> ingredient {{ i + 1 }}</span>
+                </Button>
+            </fieldset>
+
+            <InputError id="ingredients-error" :message="form.errors.ingredients" />
+
+            <div>
+                <Button id="add-ingredient" type="button" variant="outline" @click="addIngredient">
+                    <Plus /> Add ingredient
+                </Button>
+            </div>
+        </fieldset>
+
+
+
+
 
         <div class="grid gap-2">
             <Label for="method">Method (one step per line)</Label>
