@@ -5,6 +5,9 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Comment
+ */
 class CommentResource extends JsonResource
 {
     /**
@@ -14,6 +17,22 @@ class CommentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        $deleted = $this->trashed();
+
+        return [
+            'id' => $this->id,
+            'parent_id' => $this->parent_id,
+            'deleted' => $deleted,
+            // soft deleted comment's stay in the database but are not sent to the browser
+            'comment_text' => $deleted ? null : $this->comment_text,
+            'user' => $deleted || $this->user === null ? null : [
+                'username' => $this->user->username,
+                'profile' => ['display_name' => $this->user->profile?->display_name],
+            ],
+            'created_at' => $this->created_at?->diffForHumans(),
+            'replies' => $this->relationLoaded('replies')
+                ? self::collection($this->replies)->resolve($request)
+                : [],
+        ];
     }
 }
