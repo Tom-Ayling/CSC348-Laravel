@@ -4,63 +4,46 @@ namespace App\Policies;
 
 use App\Models\Recipe;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class RecipePolicy
 {
     /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Recipe $recipe): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can create models.
+     * A verified user can post a recipe
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasVerifiedEmail();
     }
 
     /**
-     * Determine whether the user can update the model.
+     * The owner or an admin can edit a recipe
      */
     public function update(User $user, Recipe $recipe): bool
     {
-        return false;
+        return $recipe->user()->is($user) || $user->isAdmin();
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * The owner or an admin can delete a recipe
      */
     public function delete(User $user, Recipe $recipe): bool
     {
-        return false;
+        return $recipe->user()->is($user) || $user->isAdmin();
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * Moderators and above can feature a recipe
      */
-    public function restore(User $user, Recipe $recipe): bool
+    public function feature(User $user, Recipe $recipe): bool
     {
-        return false;
+        return $user->isModerator();
     }
 
     /**
-     * Determine whether the user can permanently delete the model.
+     * Moderators and above can hide a recipe
      */
-    public function forceDelete(User $user, Recipe $recipe): bool
+    public function hide(User $user, Recipe $recipe): bool
     {
-        return false;
+        return $user->isModerator();
     }
 }
