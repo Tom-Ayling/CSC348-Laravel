@@ -131,3 +131,15 @@ export interface UserComment {
         url_slug: string;
     };
 }
+
+/** A meal idea from the TheMealDB */
+export type InspirationMeal = {
+    id: string;
+    name: string;
+    category: string | null;
+    area: string | null;
+    instructions: string;
+    image_url: string | null;
+    source_url: string | null; // empty if TheMealDB has no source
+    ingredients: { name: string; measure: string }[];
+};
