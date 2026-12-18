@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ModerationActionType;
 use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Ingredient;
+use App\Models\ModerationAction;
 use App\Models\Recipe;
 use App\Models\Tag;
 use App\Models\Unit;
@@ -193,12 +195,14 @@ class RecipeController extends Controller
     /**
      * feature or unfeature a recipe
      */
-    public function feature(Recipe $recipe): RedirectResponse
+    public function feature(Request $request, Recipe $recipe): RedirectResponse
     {
         Gate::authorize('feature', $recipe);
 
         $recipe->featured_at = $recipe->featured_at ? null : now();
         $recipe->save();
+
+        ModerationAction::record($recipe, $request->user(), $recipe->featured_at ? ModerationActionType::Featured : ModerationActionType::Unfeatured);
 
         return back()->with('success', $recipe->featured_at ? 'Recipe featured.' : 'Recipe no longer featured.');
     }
@@ -206,12 +210,14 @@ class RecipeController extends Controller
     /**
      * Hide a recipe from everyone but moderators and above or show it again
      */
-    public function hide(Recipe $recipe): RedirectResponse
+    public function hide(Request $request, Recipe $recipe): RedirectResponse
     {
         Gate::authorize('hide', $recipe);
 
         $recipe->hidden_at = $recipe->hidden_at ? null : now();
         $recipe->save();
+
+        ModerationAction::record($recipe, $request->user(), $recipe->hidden_at ? ModerationActionType::Hidden : ModerationActionType::Unhidden);
 
         return back()->with('success', $recipe->hidden_at ? 'Recipe hidden.' : 'Recipe visible again.');
     }
