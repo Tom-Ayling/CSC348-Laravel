@@ -1,3 +1,12 @@
+/** The user's role */
+export type Role = {
+    id: number;
+    name: string;
+    label: string;
+    level: number;
+};
+
+
 export type User = {
     id: number;
     username: string;
@@ -7,6 +16,7 @@ export type User = {
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
+    role: Role;
     [key: string]: unknown;
 };
 
