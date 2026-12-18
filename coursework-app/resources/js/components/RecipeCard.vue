@@ -9,6 +9,10 @@ import type { RecipeSummary } from '@/types/recipes';
 const props = defineProps<{
     recipe: RecipeSummary;
 }>();
+
+const totalMinutes = computed(
+    () => (props.recipe.prep_minutes ?? 0) + (props.recipe.cook_minutes ?? 0),
+);
 </script>
 
 <template>
@@ -49,6 +53,22 @@ const props = defineProps<{
                     +{{ recipe.tags.length - 3 }}
                 </li>
             </ul>
+            <div class="mt-auto flex flex-wrap gap-4 pt-2 text-sm text-muted-foreground">
+                <span v-if="totalMinutes" class="flex items-center gap-1">
+                    <Clock class="size-4" aria-hidden="true" />
+                    {{ totalMinutes }} min
+                </span>
+                <span class="flex items-center gap-1">
+                    <MessageSquare class="size-4" aria-hidden="true" />
+                    {{ recipe.comments_count }}
+                    <span class="sr-only">comments</span>
+                </span>
+                <span class="flex items-center gap-1">
+                    <Heart class="size-4" aria-hidden="true" />
+                    {{ recipe.favourited_by_count }}
+                    <span class="sr-only">favourites</span>
+                </span>
+            </div>
 
         </div>
     </article>
