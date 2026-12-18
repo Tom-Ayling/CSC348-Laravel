@@ -101,6 +101,7 @@ class RecipeController extends Controller
         return Inertia::render('recipes/Show', [
             'recipe' => $recipe,
             'comments' => CommentResource::collection($comments)->resolve(),
+            'canComment' => Gate::allows('create', Comment::class),
             'can' => [
                 'update' => Gate::allows('update', $recipe),
                 'delete' => Gate::allows('delete', $recipe),

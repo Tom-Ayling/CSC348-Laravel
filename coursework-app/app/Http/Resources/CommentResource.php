@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,6 +31,10 @@ class CommentResource extends JsonResource
                 'profile' => ['display_name' => $this->user->profile?->display_name],
             ],
             'created_at' => $this->created_at?->diffForHumans(),
+            'can' => [
+                'update' => $request->user()?->can('update', $this->resource) ?? false,
+                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
+            ],
             'replies' => $this->relationLoaded('replies')
                 ? self::collection($this->replies)->resolve($request)
                 : [],
