@@ -685,3 +685,118 @@ Checking, the dev tools showed that .gap-x-6 was not present, meaning tailwind h
 ### 2
 The code I had was fine, I just needed to restart vite
 
+
+# 5
+## Model
+Chat GPT not logged in
+## prompt
+### 1
+```
+<ul class="space-y-1.5">
+                    <li v-for="ingredient in recipe.ingredients" :key="ingredient.pivot.id">
+                        <template v-if="ingredient.pivot.quantity === null">
+                            {{
+                                ingredient.name.charAt(0).toUpperCase() + ingredient.name.slice(1)
+                            }}, to taste
+                        </template>
+                        <template v-else>
+                            {{ ingredient.pivot.quantity }} {{ ingredient.pivot.unit?.abbreviation }}
+                            {{ ingredient.name }}
+                        </template>
+                        {{ ingredient.pivot.preparation && `, ${ingredient.pivot.preparation}` }}
+                    </li>
+                </ul>
+Returns, 
+2.0000 slice bread
+200.0000 g baked beans
+10.0000 g butter
+Black pepper, to taste
+30.0000 g cheddar , grated
+
+my numbers are formatted as strings in the db, how would I remove the trailing 0s before displaying them
+```
+### 2
+would parseFloat() ever introduce rounding errors?
+
+## Response
+### 1
+```
+You can use JavaScript's parseFloat() to remove unnecessary trailing zeros when displaying the quantity.
+
+Simply change:
+
+vue
+
+{{ ingredient.pivot.quantity }}
+
+To:
+
+vue
+
+{{ parseFloat(ingredient.pivot.quantity) }}
+
+Your updated template:
+
+vue
+
+<ul class="space-y-1.5">
+    <li v-for="ingredient in recipe.ingredients" :key="ingredient.pivot.id">
+        <template v-if="ingredient.pivot.quantity === null">
+            {{
+                ingredient.name.charAt(0).toUpperCase() + ingredient.name.slice(1)
+            }}, to taste
+        </template>
+        <template v-else>
+            {{ parseFloat(ingredient.pivot.quantity) }}
+            {{ ingredient.pivot.unit?.abbreviation }}
+            {{ ingredient.name }}
+        </template>
+        {{ ingredient.pivot.preparation && `, ${ingredient.pivot.preparation}` }}
+    </li>
+</ul>
+
+Result:
+
+- 2.0000 → 2
+- 200.0000 → 200
+- 10.0000 → 10
+- 1.5000 → 1.5
+- 0.2500 → 0.25
+
+This is perfectly fine for display purposes. Your database values remain unchanged.
+```
+### 2
+```
+No, parseFloat() itself does not introduce rounding errors, but there is a small caveat.
+
+JavaScript uses IEEE 754 floating-point numbers, which means some decimal values cannot be represented exactly internally.
+
+For example:
+
+js
+
+parseFloat('0.1') + parseFloat('0.2')
+// 0.30000000000000004
+
+However, for your ingredient quantities, you're only parsing and displaying the value, not performing calculations.
+
+My recommendation: parseFloat() is perfectly suitable here.
+
+If you want to avoid floating-point conversion entirely and simply remove trailing zeros, you could use a string-based approach:
+
+js
+
+quantity.replace(/\.?0+$/, '')
+
+However, that regex needs a little adjustment to avoid stripping meaningful zeros from whole numbers. A safer version is:
+
+js
+
+quantity.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1')
+
+This preserves the original decimal representation without converting it to a JavaScript number.
+
+For your recipe application, I'd stick with parseFloat() unless you need exact decimal arithmetic for ingredient scaling or conversions.
+```
+## Explanation
+I was expecting to have to use regex, to trim the trailing 0s, parseFloat converts a string into a float and trims the trailing 0s instead

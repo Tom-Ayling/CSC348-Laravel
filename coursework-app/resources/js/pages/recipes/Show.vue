@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import AuthorLink from '@/components/AuthorLink.vue';
 import { index, show } from '@/routes/recipes';
-import type { Recipe, RecipeIngredient } from '@/types/recipes';
+import type { Recipe } from '@/types/recipes';
 
 defineOptions({
     layout: (props: { recipe: Recipe }) => ({
@@ -64,6 +63,37 @@ const props = defineProps<{
         </header>
         <img v-if="recipe.image_url" :src="recipe.image_url" :alt="recipe.title"
             class="mb-8 aspect-video w-full rounded-xl object-cover" />
+        <div class="grid gap-8 md:grid-cols-[1fr_2fr]">
+
+            <section aria-labelledby="ingredients-heading">
+                <h2 id="ingredients-heading" class="mb-3 text-xl font-semibold">
+                    Ingredients
+                </h2>
+                <ul class="space-y-1.5">
+                    <li v-for="ingredient in recipe.ingredients" :key="ingredient.pivot.id">
+                        <template v-if="ingredient.pivot.quantity === null">
+                            {{
+                                ingredient.name.charAt(0).toUpperCase() + ingredient.name.slice(1)
+                            }}, to taste</template>
+                        <template v-else>
+                            {{ parseFloat(ingredient.pivot.quantity) }} {{ ingredient.pivot.unit?.abbreviation }}
+                            {{ ingredient.name }}
+                        </template>{{ ingredient.pivot.preparation && `, ${ingredient.pivot.preparation}` }}
+                    </li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="method-heading">
+                <h2 id="method-heading" class="mb-3 text-xl font-semibold">
+                    Method
+                </h2>
+                <ol class="list-none space-y-3 ">
+                    <li v-for="(step, i) in recipe.method.split('\n').filter(step => step !== '')" :key="i">
+                        {{ step }}
+                    </li>
+                </ol>
+            </section>
+        </div>
 
     </article>
 </template>
