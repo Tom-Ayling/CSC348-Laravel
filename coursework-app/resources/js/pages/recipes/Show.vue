@@ -39,6 +39,22 @@ const props = defineProps<{
             </p>
             <p v-if="recipe.description" class="mt-4 max-w-prose">{{ recipe.description }}</p>
 
+            <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <div v-if="recipe.prep_minutes !== null">
+                    <dt class="inline text-muted-foreground">Prep:</dt>
+                    <dd class="ml-1 inline font-medium">{{ recipe.prep_minutes }} min</dd>
+                </div>
+                <div>
+                    <dt class="inline text-muted-foreground">Cook:</dt>
+                    <dd class="ml-1 inline font-medium">
+                        {{ recipe.cook_minutes === null ? 'No cooking' : `${recipe.cook_minutes} min` }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="inline text-muted-foreground">Serves:</dt>
+                    <dd class="ml-1 inline font-medium">{{ recipe.servings }}</dd>
+                </div>
+            </dl>
         </header>
 
     </article>
