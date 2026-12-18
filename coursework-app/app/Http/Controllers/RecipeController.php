@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Models\Recipe;
+use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -51,7 +52,17 @@ class RecipeController extends Controller
      */
     public function show(Recipe $recipe)
     {
-        //
+        abort_if($recipe->hidden_at !== null, 404);
+        $recipe->load([
+            'user:id,username',
+            'user.profile:id,user_id,display_name',
+            'tags',
+            'ingredients',
+        ]);
+        $ingredients = new Collection($recipe->ingredients->pluck('pivot'));
+        $ingredients->load('unit');
+
+        return $recipe;
     }
 
     /**
