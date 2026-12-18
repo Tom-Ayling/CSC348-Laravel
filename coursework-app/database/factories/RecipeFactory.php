@@ -7,20 +7,12 @@ use App\Models\Recipe;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Recipe>
  */
 class RecipeFactory extends Factory
 {
-    /**
-     * Slugs this factory has already used.
-     *
-     * @var array<int, string>
-     */
-    private static array $usedSlugs = [];
-
     /**
      * Define the model's default state.
      *
@@ -31,7 +23,7 @@ class RecipeFactory extends Factory
         return [
             'user_id' => User::factory(),
             'title' => fake()->sentence(),
-            'url_slug' => fn (array $attributes) => $this->uniqueSlug($attributes['title']),
+            'url_slug' => fn (array $attributes) => Recipe::uniqueSlug($attributes['title']),
             'description' => fake()->optional()->paragraph(),
             'method' => $this->methodSteps(),
             'prep_minutes' => fake()->numberBetween(5, 60),
@@ -100,24 +92,5 @@ class RecipeFactory extends Factory
         }
 
         return implode("\n", $steps);
-    }
-
-    /**
-     * Slug the title, adding -1, -2, -3... if that slug already exists
-     */
-    private function uniqueSlug(string $title): string
-    {
-        $baseSlug = Str::slug($title);
-        $slug = $baseSlug;
-        $suffix = 1;
-
-        while (in_array($slug, self::$usedSlugs) || Recipe::where('url_slug', $slug)->exists()) {
-            $slug = "{$baseSlug}-{$suffix}";
-            $suffix++;
-        }
-
-        self::$usedSlugs[] = $slug;
-
-        return $slug;
     }
 }

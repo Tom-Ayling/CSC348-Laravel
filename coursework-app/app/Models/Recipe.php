@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable(['title', 'description', 'method', 'prep_minutes', 'cook_minutes', 'servings'])]
 class Recipe extends Model
@@ -54,6 +55,33 @@ class Recipe extends Model
 
             return null;
         });
+    }
+
+    /**
+     * Give new recipes a unique slug from their title
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Recipe $recipe) {
+            $recipe->url_slug ??= static::uniqueSlug($recipe->title);
+        });
+    }
+
+    /**
+     * generate a URL slug from a recipe title. adding -1, -2 etc... if needed
+     */
+    public static function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'recipe';
+        $slug = $base;
+        $suffix = 1;
+
+        while (static::where('url_slug', $slug)->exists()) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     /**
