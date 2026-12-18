@@ -9,6 +9,7 @@ use App\Models\Recipe;
 use App\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -67,7 +68,7 @@ class RecipeController extends Controller
     /**
      * Display the specified Recipe
      */
-    public function show(Recipe $recipe): Response
+    public function show(Request $request, Recipe $recipe): Response
     {
         abort_if($recipe->hidden_at !== null && Gate::denies('hide', $recipe), 404);
 
@@ -106,6 +107,7 @@ class RecipeController extends Controller
                 'feature' => Gate::allows('feature', $recipe),
                 'hide' => Gate::allows('hide', $recipe),
             ],
+            'favourited' => $request->user()?->favouriteRecipes()->whereKey($recipe->id)->exists() ?? false,
         ]);
 
     }
@@ -164,5 +166,41 @@ class RecipeController extends Controller
         }
 
         return to_route('recipes.index')->with('success', 'Recipe deleted.');
+    }
+
+    /**
+     * feature or unfeature a recipe
+     */
+    public function feature(Recipe $recipe): RedirectResponse
+    {
+        Gate::authorize('feature', $recipe);
+
+        $recipe->featured_at = $recipe->featured_at ? null : now();
+        $recipe->save();
+
+        return back()->with('success', $recipe->featured_at ? 'Recipe featured.' : 'Recipe no longer featured.');
+    }
+
+    /**
+     * Hide a recipe from everyone but moderators and above or show it again
+     */
+    public function hide(Recipe $recipe): RedirectResponse
+    {
+        Gate::authorize('hide', $recipe);
+
+        $recipe->hidden_at = $recipe->hidden_at ? null : now();
+        $recipe->save();
+
+        return back()->with('success', $recipe->hidden_at ? 'Recipe hidden.' : 'Recipe visible again.');
+    }
+
+    /**
+     * Add or remove a recipe from the user's favourites
+     */
+    public function favourite(Request $request, Recipe $recipe): RedirectResponse
+    {
+        $request->user()->favouriteRecipes()->toggle($recipe->id);
+
+        return back();
     }
 }

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Button } from '@/components/ui/button';
 import AuthorLink from '@/components/AuthorLink.vue';
 import CommentItem from '@/components/CommentItem.vue';
-import { index, show } from '@/routes/recipes';
-import type { Recipe, RecipeComment } from '@/types/recipes';
+import { index, show, destroy, edit, favourite, hide, feature } from '@/routes/recipes';
+import type { Recipe, RecipeComment, RecipePermissions } from '@/types/recipes';
+import { Eye, EyeOff, Heart, Pencil, Star, Trash } from '@lucide/vue';
 
 defineOptions({
     layout: (props: { recipe: Recipe }) => ({
@@ -17,7 +19,31 @@ defineOptions({
 const props = defineProps<{
     recipe: Recipe;
     comments: RecipeComment[];
+    can: RecipePermissions;
+    favourited: boolean;
 }>();
+
+
+function deleteRecipe() {
+    if (confirm('Delete this recipe? This cannot be undone.')) {
+        router.delete(destroy.url(props.recipe.url_slug));
+    }
+}
+
+function toggleFeatured() {
+    router.patch(feature.url(props.recipe.url_slug), {}, { preserveScroll: true });
+}
+
+function toggleHidden() {
+    router.patch(hide.url(props.recipe.url_slug), {}, { preserveScroll: true });
+}
+
+function toggleFavourite() {
+    router.post(favourite.url(props.recipe.url_slug), {}, { preserveScroll: true });
+}
+
+
+
 </script>
 
 
@@ -27,6 +53,10 @@ const props = defineProps<{
 
     <article class="mx-auto w-full max-w-5xl p-4 md:p-6">
         <header class="mb-6">
+            <p v-if="recipe.hidden_at"
+                class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                Hidden: only moderators and admins can see this recipe.
+            </p>
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-3xl font-semibold tracking-tight">{{ recipe.title }}</h1>
                 <span v-if="recipe.featured_at"
@@ -62,6 +92,33 @@ const props = defineProps<{
                     {{ tag.name }}
                 </li>
             </ul>
+
+            <!-- toggle action buttons  -->
+            <div class="mt-6 flex flex-wrap gap-2">
+                <Button v-if="$page.props.auth.user" variant="outline" :aria-pressed="favourited"
+                    @click="toggleFavourite">
+                    <Heart :class="{ 'fill-red-500 text-red-500': favourited }" /> Favourite
+                </Button>
+                <Button v-if="can.update" variant="outline" as-child>
+                    <Link :href="edit(recipe.url_slug)">
+                        <Pencil /> Edit
+                    </Link>
+                </Button>
+                <Button v-if="can.delete" variant="destructive" @click="deleteRecipe">
+                    <Trash /> Delete
+                </Button>
+                <Button v-if="can.feature" variant="outline" @click="toggleFeatured">
+                    <Star /> {{ recipe.featured_at ? 'Unfeature' : 'Feature' }}
+                </Button>
+                <Button v-if="can.hide" variant="outline" @click="toggleHidden">
+                    <EyeOff v-if="!recipe.hidden_at" />
+                    <Eye v-else />
+                    {{ recipe.hidden_at ? 'Unhide' : 'Hide' }}
+                </Button>
+            </div>
+
+
+
         </header>
         <img v-if="recipe.image_url" :src="recipe.image_url" :alt="recipe.title"
             class="mb-8 aspect-video w-full rounded-xl object-cover" />
