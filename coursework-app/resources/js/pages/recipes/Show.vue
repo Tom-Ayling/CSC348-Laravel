@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import AuthorLink from '@/components/AuthorLink.vue';
+import CommentItem from '@/components/CommentItem.vue';
 import { index, show } from '@/routes/recipes';
-import type { Recipe } from '@/types/recipes';
+import type { Recipe, RecipeComment } from '@/types/recipes';
 
 defineOptions({
     layout: (props: { recipe: Recipe }) => ({
@@ -15,6 +16,7 @@ defineOptions({
 
 const props = defineProps<{
     recipe: Recipe;
+    comments: RecipeComment[];
 }>();
 </script>
 
@@ -94,6 +96,18 @@ const props = defineProps<{
                 </ol>
             </section>
         </div>
+        <section aria-labelledby="comments-heading" class="mt-12 border-t pt-8">
+            <h2 id="comments-heading" class="mb-4 text-xl font-semibold">Comments</h2>
+
+            <p v-if="comments.length === 0" class="text-muted-foreground">
+                No comments yet.
+            </p>
+            <ul v-else class="space-y-6">
+                <li v-for="comment in comments" :key="comment.id">
+                    <CommentItem :comment="comment" />
+                </li>
+            </ul>
+        </section>
 
     </article>
 </template>
