@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
 
         $this->createHardCodedUser($adminRole, 'admin', 'Example Admin');
         $this->createHardCodedUser($moderatorRole, 'moderator', 'Example Mod');
-        $this->createHardCodedUser($memberRole, 'member', 'Example Mebmer');
+        $this->createHardCodedUser($memberRole, 'member', 'Example Member');
 
         // Random Users
         User::factory()
