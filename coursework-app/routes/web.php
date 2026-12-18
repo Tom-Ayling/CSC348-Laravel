@@ -6,10 +6,9 @@ use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', '/recipes')->name('home');
+Route::redirect('/', '/recipes')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::resource('recipes', RecipeController::class)->except(['index', 'show']); // generate routes for all resources in the controller except index and show
 
     Route::patch('recipes/{recipe}/feature', [RecipeController::class, 'feature'])->name('recipes.feature');
