@@ -6,6 +6,8 @@ use App\Http\Requests\StoreCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Recipe;
+use App\Notifications\CommentReplied;
+use App\Notifications\RecipeCommented;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -27,6 +29,8 @@ class CommentController extends Controller
         $comment->recipe()->associate($recipe);
         $comment->user()->associate($request->user());
         $comment->save();
+
+        $this->notifyAuthors($comment);
 
         return new CommentResource($comment->load(self::AUTHOR));
     }
@@ -59,5 +63,23 @@ class CommentController extends Controller
         $comment->delete();
 
         return new CommentResource($comment);
+    }
+
+    /**
+     * email the parent comment's author and the recipe owner, at most once each
+     */
+    private function notifyAuthors(Comment $comment): void
+    {
+        $author = $comment->user;
+        $parentAuthor = $comment->parent?->user;
+        $owner = $comment->recipe->user;
+
+        if ($parentAuthor !== null && ! $parentAuthor->is($author)) {
+            $parentAuthor->notify(new CommentReplied($comment));
+        }
+
+        if (! $owner->is($author) && ! $owner->is($parentAuthor)) {
+            $owner->notify(new RecipeCommented($comment));
+        }
     }
 }
