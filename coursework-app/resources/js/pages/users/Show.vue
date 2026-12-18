@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { CalendarDays, MapPin } from '@lucide/vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/composables/useInitials';
 import Pagination from '@/components/Pagination.vue';
 import RecipeCard from '@/components/RecipeCard.vue';
 import { show as showUser } from '@/routes/users';
+import { show as showRecipe } from '@/routes/recipes';
 import type { Paginated, PublicProfile, RecipeSummary, UserComment, } from '@/types/recipes';
 
 type Props = {
@@ -23,6 +24,10 @@ defineOptions({
         ],
     }),
 });
+
+function commentUrl(comment: UserComment): string {
+    return `${showRecipe.url(comment.recipe.url_slug)}#comment-${comment.id}`;
+}
 
 </script>
 
@@ -77,6 +82,12 @@ defineOptions({
                 <ul class="divide-y">
                     <li v-for="comment in comments.data" :key="comment.id" class="py-4">
                         <p class="text-sm text-muted-foreground">
+                            {{ comment.is_reply ? 'Replied on' : 'Commented on' }}
+                            <Link :href="commentUrl(comment)"
+                                class="font-medium text-foreground underline-offset-4 hover:underline">
+                                {{ comment.recipe.title }}
+                            </Link>
+                            <span aria-hidden="true"> · </span>
                             <time :datetime="comment.created_at">{{ comment.created_at }}</time>
                         </p>
                         <p class="mt-1 line-clamp-3 whitespace-pre-line">{{ comment.comment_text }}</p>
