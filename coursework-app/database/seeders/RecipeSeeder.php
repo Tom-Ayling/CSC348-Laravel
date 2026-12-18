@@ -58,6 +58,7 @@ class RecipeSeeder extends Seeder
                 'cook_minutes' => 10,
                 'servings' => 1,
                 'featured_at' => now(),
+                'image_path'=> 'avatars/e3202bdaf0d66aac4d4a118105a19ae9.png',
                 'hidden_at' => null,
                 'tags' => ['Budget', 'Lunch', 'Vegetarian', 'One-pot'],
                 'ingredients' => [

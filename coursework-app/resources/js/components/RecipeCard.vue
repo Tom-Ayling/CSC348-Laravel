@@ -14,6 +14,11 @@ const props = defineProps<{
 <template>
     <article
         class="relative flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+        <img v-if="recipe.image_url" :src="recipe.image_url" alt="`Image of ${recipe.title}`" loading="lazy"
+            class="aspect-video w-full object-cover" />
+        <div v-else class="flex aspect-video items-center justify-center bg-muted text-muted-foreground">
+            <ChefHat class="size-10" aria-hidden="true" />
+        </div>
         <div class="flex flex-1 flex-col gap-2 p-4">
         </div>
     </article>
