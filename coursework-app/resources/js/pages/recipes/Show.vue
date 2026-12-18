@@ -187,7 +187,7 @@ function removeComment(id: number) {
                 <p v-else class="text-sm text-muted-foreground">
                     <Link :href="login()" class="underline underline-offset-4">Log in</Link> to comment.
                 </p>
-                <!-- always in the DOM, so screen readers announce changes to it -->
+
                 <p role="status" aria-live="polite" class="mt-2 min-h-5 text-sm text-green-700 dark:text-green-400">
                     {{ commentStatus }}
                 </p>
