@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Contracts\RecipeInspirationSource;
+use App\Services\TheMealDbClient;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +18,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(RecipeInspirationSource::class, fn (): TheMealDbClient => new TheMealDbClient(
+            Http::baseUrl(config('services.mealdb.base_url'))
+                ->timeout(config('services.mealdb.timeout'))
+                ->retry(2, 200)
+                ->acceptJson(),
+        ));
     }
 
     /**
