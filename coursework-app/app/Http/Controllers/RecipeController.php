@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\CommentResource;
+use App\Models\Comment;
 use App\Models\Recipe;
 use App\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
