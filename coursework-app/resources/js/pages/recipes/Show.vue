@@ -3,10 +3,12 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import AuthorLink from '@/components/AuthorLink.vue';
 import CommentItem from '@/components/CommentItem.vue';
+import CommentForm from '@/components/CommentForm.vue';
 import { index, show, destroy, edit, favourite, hide, feature } from '@/routes/recipes';
 import type { Recipe, RecipeComment, RecipePermissions } from '@/types/recipes';
 import { Eye, EyeOff, Heart, Pencil, Star, Trash } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { login } from '@/routes';
 
 defineOptions({
     layout: (props: { recipe: Recipe }) => ({
@@ -21,6 +23,7 @@ const props = defineProps<{
     recipe: Recipe;
     comments: RecipeComment[];
     can: RecipePermissions;
+    canComment: boolean;
     favourited: boolean;
 }>();
 
@@ -48,7 +51,22 @@ function toggleFavourite() {
     router.post(favourite.url(props.recipe.url_slug), {}, { preserveScroll: true });
 }
 
+const thread = ref([...props.comments]);
 
+const commentStatus = ref('');
+let statusTimer: ReturnType<typeof setTimeout> | undefined;
+
+function addComment(comment: RecipeComment) {
+    thread.value.push(comment);
+    commentStatus.value = 'Comment posted';
+    // clearing it lets the same message be announced again next time
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => (commentStatus.value = ''), 5000);
+}
+
+function removeComment(id: number) {
+    thread.value = thread.value.filter((comment) => comment.id !== id);
+}
 
 </script>
 
@@ -157,18 +175,35 @@ function toggleFavourite() {
                 </ol>
             </section>
         </div>
+
         <section aria-labelledby="comments-heading" class="mt-12 border-t pt-8">
             <h2 id="comments-heading" class="mb-4 text-xl font-semibold">Comments</h2>
 
-            <p v-if="comments.length === 0" class="text-muted-foreground">
+            <div class="mb-8 max-w-2xl">
+                <CommentForm v-if="canComment" :recipe-slug="recipe.url_slug" @saved="addComment" />
+                <p v-else-if="$page.props.auth.user" class="text-sm text-muted-foreground">
+                    Only verified users can comment
+                </p>
+                <p v-else class="text-sm text-muted-foreground">
+                    <Link :href="login()" class="underline underline-offset-4">Log in</Link> to comment.
+                </p>
+                <!-- always in the DOM, so screen readers announce changes to it -->
+                <p role="status" aria-live="polite" class="mt-2 min-h-5 text-sm text-green-700 dark:text-green-400">
+                    {{ commentStatus }}
+                </p>
+            </div>
+
+            <p v-if="thread.length === 0" class="text-muted-foreground">
                 No comments yet.
             </p>
             <ul v-else class="space-y-6">
-                <li v-for="comment in comments" :key="comment.id">
-                    <CommentItem :comment="comment" />
+                <li v-for="comment in thread" :key="comment.id">
+                    <CommentItem :comment="comment" :recipe-slug="recipe.url_slug" :can-comment="canComment"
+                        @removed="removeComment" />
                 </li>
             </ul>
         </section>
+
 
     </article>
 </template>
