@@ -48,9 +48,9 @@ class RecipeController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified Recipe
      */
-    public function show(Recipe $recipe)
+    public function show(Recipe $recipe): Response
     {
         abort_if($recipe->hidden_at !== null, 404);
         $recipe->load([
@@ -62,7 +62,9 @@ class RecipeController extends Controller
         $ingredients = new Collection($recipe->ingredients->pluck('pivot'));
         $ingredients->load('unit');
 
-        return $recipe;
+        return Inertia::render('recipes/Show', [
+            'recipe' => $recipe,
+        ]);
     }
 
     /**
