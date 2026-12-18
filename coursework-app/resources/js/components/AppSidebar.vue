@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, ChefHat, FolderGit2, LayoutGrid, LogIn, UserPlus, Lightbulb } from '@lucide/vue';
+import { BookOpen, ChefHat, FolderGit2, LayoutGrid, LogIn, UserPlus, Lightbulb, CirclePlus } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -15,10 +15,15 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { login, register, inspiration } from '@/routes';
-import { index as recipesIndex } from '@/routes/recipes';
+import { index as recipesIndex, create as createRecipe } from '@/routes/recipes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
+    {
+        title: 'New recipe',
+        href: createRecipe(),
+        icon: CirclePlus,
+    },
     {
         title: 'Recipes',
         href: recipesIndex(),
