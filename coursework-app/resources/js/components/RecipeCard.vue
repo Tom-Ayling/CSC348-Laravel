@@ -38,6 +38,7 @@ const props = defineProps<{
                 <AuthorLink :user="recipe.user" />
             </p>
             <ul v-if="recipe.tags.length" class="flex flex-wrap gap-1.5" aria-label="Tags">
+                <!-- display the first 3 tags as full pills, if more than 3 display +X pill -->
                 <li v-for="tag in recipe.tags.slice(0, 3)" :key="tag.id"
                     class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
                     {{ tag.name }}
