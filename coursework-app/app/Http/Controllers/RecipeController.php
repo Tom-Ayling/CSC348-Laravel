@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Recipe;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,6 +29,7 @@ class RecipeController extends Controller
 
         return Inertia::render('recipes/Index', [
             'recipes' => $recipes,
+            'canCreate' => Gate::allows('create', Recipe::class),
         ]);
 
     }
@@ -53,7 +55,8 @@ class RecipeController extends Controller
      */
     public function show(Recipe $recipe): Response
     {
-        abort_if($recipe->hidden_at !== null, 404);
+        abort_if($recipe->hidden_at !== null && Gate::denies('hide', $recipe), 404);
+
         $recipe->load([
             'user:id,username',
             'user.profile:id,user_id,display_name',
@@ -83,6 +86,12 @@ class RecipeController extends Controller
         return Inertia::render('recipes/Show', [
             'recipe' => $recipe,
             'comments' => CommentResource::collection($comments)->resolve(),
+            'can' => [
+                'update' => Gate::allows('update', $recipe),
+                'delete' => Gate::allows('delete', $recipe),
+                'feature' => Gate::allows('feature', $recipe),
+                'hide' => Gate::allows('hide', $recipe),
+            ],
         ]);
 
     }
