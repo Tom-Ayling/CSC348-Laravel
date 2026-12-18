@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { index, show, store, update } from '@/routes/recipes';
 import type { EditableIngredient, EditableRecipe, IngredientOption, TagOption, UnitOption } from '@/types/recipes';
 import { Link, useForm } from '@inertiajs/vue3';
+import { Plus, Trash } from '@lucide/vue';
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
@@ -148,14 +149,14 @@ function submit() {
                 <div class="grid gap-1.5">
                     <Label :for="`ingredient-${i}`">Ingredient</Label>
                     <Input :id="`ingredient-${i}`" v-model="row.name" list="ingredient-names" autocomplete="off"
-                        v-bind="errorAttrs(`ingredients.${i}.name`)" " />
+                        v-bind="errorAttrs(`ingredients.${i}.name`)" />
                     <InputError :id="`ingredients.${i}.name-error`" :message="fieldError(`ingredients.${i}.name`)" />
                 </div>
 
                 <div class="grid gap-1.5">
                     <Label :for="`quantity-${i}`">Quantity</Label>
                     <Input :id="`quantity-${i}`" v-model="row.quantity" type="number" min="0" step="any"
-                        v-bind="errorAttrs(`ingredients.${i}.quantity`)" " />
+                        v-bind="errorAttrs(`ingredients.${i}.quantity`)" />
                     <InputError :id="`ingredients.${i}.quantity-error`"
                         :message="fieldError(`ingredients.${i}.quantity`)" />
                 </div>
