@@ -54,6 +54,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * if the user is a moderator
+     */
+    public function isModerator(): bool
+    {
+        return $this->role->level >= Role::MODERATOR_LEVEL;
+    }
+
+    /**
+     * if the user is an admin
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role->level >= Role::ADMIN_LEVEL;
+    }
+
+    /**
      * The role that this user has, used for permissions
      *
      * @return BelongsTo<Role, $this>

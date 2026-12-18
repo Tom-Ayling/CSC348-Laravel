@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'label', 'description', 'level', 'is_default'])]
 class Role extends Model
 {
+    /** lowest level for moderator */
+    public const int MODERATOR_LEVEL = 2000;
+
+    /** lowest level for admin */
+    public const int ADMIN_LEVEL = 60000;
+
     protected function casts(): array
     {
         return [
