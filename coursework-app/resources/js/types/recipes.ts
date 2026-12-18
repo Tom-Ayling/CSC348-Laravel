@@ -23,12 +23,20 @@ export type RecipePermissions = {
     hide: boolean;
 };
 
+/** what a user can do with a comment */
+export type CommentPermissions = {
+    update: boolean;
+    delete: boolean;
+};
+
 /** a single entry in a paginator's links array */
 export type PaginationLink = {
     url: string | null; // null for disabled links
     label: string;
     active: boolean;
 };
+
+
 
 //*a paginated collection of resources returned by Laravel */
 export type Paginated<T> = {
@@ -98,7 +106,7 @@ export type RecipeComment = {
     comment_text: string | null;
     user: Author | null;
     created_at: string;
-    created_at_human: string;
+    can: CommentPermissions;
     replies: RecipeComment[];
 };
 
