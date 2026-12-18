@@ -76,3 +76,25 @@ export type RecipeComment = {
     created_at_human: string;
     replies: RecipeComment[];
 };
+
+/** A user's public profile, only the fields  */
+export interface PublicProfile {
+    username: string;
+    display_name: string;
+    avatar_url: string | null;
+    location: string | null;
+    bio: string | null;
+    joined: string;
+}
+
+/** A comment on a user's page */
+export interface UserComment {
+    id: number;
+    comment_text: string;
+    is_reply: boolean;
+    created_at: string;
+    recipe: {
+        title: string;
+        url_slug: string;
+    };
+}
