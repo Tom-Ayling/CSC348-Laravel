@@ -22,6 +22,11 @@ const props = defineProps<{
                 :alt="`Chefs hat icon as a placeholder image for ${recipe.title}`" />
         </div>
 
+        <span v-if="recipe.featured_at"
+            class="absolute top-5 left-5 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+            Featured
+        </span>
+
         <div class="flex flex-1 flex-col gap-2 p-4">
         </div>
     </article>
