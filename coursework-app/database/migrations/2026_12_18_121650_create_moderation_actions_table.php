@@ -13,8 +13,12 @@ return new class extends Migration
     {
         Schema::create('moderation_actions', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete()->cascadeOnUpdate(); // the moderator, kept as null if their account is deleted
+            $table->morphs('subject'); // subject_type + subject_id: the recipe or comment acted on
+            $table->string('action'); // cast to ModerationActionType
             $table->timestamps();
         });
+
     }
 
     /**

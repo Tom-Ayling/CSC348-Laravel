@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -222,5 +223,15 @@ class Recipe extends Model
     public function bookmarkedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'bookmarks')->withTimestamps();
+    }
+
+    /**
+     * The moderation actions taken on this recipe
+     *
+     * @return MorphMany<ModerationAction, $this>
+     */
+    public function moderationActions(): MorphMany
+    {
+        return $this->morphMany(ModerationAction::class, 'subject');
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['comment_text', 'parent_id'])]
@@ -54,5 +55,15 @@ class Comment extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(Comment::class, 'parent_id');
+    }
+
+    /**
+     * The moderation actions taken on this comment
+     *
+     * @return MorphMany<ModerationAction, $this>
+     */
+    public function moderationActions(): MorphMany
+    {
+        return $this->morphMany(ModerationAction::class, 'subject');
     }
 }
