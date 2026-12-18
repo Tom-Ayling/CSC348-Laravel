@@ -28,6 +28,15 @@ const props = defineProps<{
         </span>
 
         <div class="flex flex-1 flex-col gap-2 p-4">
+            <h2 class="leading-snug font-semibold">
+                <Link :href="show(recipe.url_slug)" class="underline-offset-4 hover:underline">
+                    {{ recipe.title }}
+                </Link>
+            </h2>
+            <p class="text-sm text-muted-foreground">
+                by
+                <AuthorLink :user="recipe.user" />
+            </p>
         </div>
     </article>
 </template>
